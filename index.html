@@ -109,6 +109,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .alert b{color:var(--warn)}
 /* marca */
 .golive{container-type:inline-size;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(120% 140% at 100% 0%,rgba(247,147,30,.28),transparent 55%),#1C2227;color:#fff;padding:26px 32px 22px;text-align:center;border:1px solid rgba(255,255,255,.06)}
+.gl-logo{display:block;margin:4px auto 16px;width:clamp(150px,24cqw,240px);height:auto}
 .gl-k{margin:0;font:700 12.5px/1.3 var(--f-body);letter-spacing:2px;text-transform:uppercase;color:#F5B36B}
 .gl-cd{display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,1.6vw,26px);margin:6px 0 2px}
 .gl-u{display:flex;flex-direction:column;align-items:center}
@@ -522,8 +523,8 @@ function modPage(m,area){
 const GOLIVE=new Date('2028-01-03T00:00:00-03:00');
 function goliveParts(){ const ms=GOLIVE-Date.now(); if(ms<=0) return null; return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)}; }
 function goliveHTML(){ const t=goliveParts();
-  if(!t) return `<section class="golive" aria-live="polite"><p class="gl-k">SAP S/4HANA Cinpal</p><div class="gl-done">Go-live realizado em 03/01/2028</div></section>`;
-  return `<section class="golive" aria-label="Contagem regressiva para o go-live"><p class="gl-k">Contagem regressiva para o go-live do SAP S/4HANA · 03/01/2028</p>
+  if(!t) return `<section class="golive" aria-live="polite"><img class="gl-logo" src="img/marca/cinpal-laranja-branco-400.png" alt="Cinpal – Confiança em avançar" width="400" height="117"><p class="gl-k">SAP S/4HANA Cinpal</p><div class="gl-done">Go-live realizado em 03/01/2028</div></section>`;
+  return `<section class="golive" aria-label="Contagem regressiva para o go-live"><img class="gl-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="Cinpal – Confiança em avançar" width="400" height="117"><p class="gl-k">Contagem regressiva para o go-live do SAP S/4HANA · 03/01/2028</p>
   <div class="gl-cd"><div class="gl-u"><b id="glD">${t.d}</b><span>dias</span></div><div class="gl-sep">:</div><div class="gl-u"><b id="glH">${p2(t.h)}</b><span>horas</span></div><div class="gl-sep">:</div><div class="gl-u"><b id="glM">${p2(t.m)}</b><span>minutos</span></div><div class="gl-sep">:</div><div class="gl-u"><b id="glS">${p2(t.s)}</b><span>segundos</span></div></div>
   <p class="gl-small">Horário de Brasília</p></section>`; }
 const p2=n=>String(n).padStart(2,'0');
@@ -532,7 +533,7 @@ setInterval(()=>{ const D=document.getElementById('glD'); if(!D) return; const t
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
   const card=p=>`<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}</div><h3>${esc(p.titulo)}</h3></a>`;
-  return `${goliveHTML()}<div class="heroWrap"><section class="hero"><img class="hero-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
+  return `<div class="heroWrap"><section class="hero"><img class="hero-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section></div>
   <div class="stats">
     <div class="stat"><b>${DATA.length}</b><span>processos AS-IS no site</span></div>
@@ -545,8 +546,8 @@ function home(){
   <div class="mods">${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
     const n26=mp.filter(p=>p.ano===2026).length, n25=mp.filter(p=>p.ano===2025).length; const ar=m.areas.filter(a=>mp.some(p=>p.grupo===a));
     return `<a class="modc" href="#${modId(m)}"><div class="top"><span class="sig">${esc(m.sigla)}</span><h3>${esc(m.nome)}</h3></div><div class="num">${mp.length}<small>processo${mp.length===1?'':'s'}</small></div><div class="yrs">${n26?`<span class="yr y2026">2026 · ${n26}</span>`:''}${n25?`<span class="yr y2025">2025 · ${n25}</span>`:''}</div><div class="areas">${esc(ar.join(' · '))}</div><span class="go">Ver processos →</span></a>`;}).join('')}</div>
-  <img class="capa" src="img/capa.jpg" alt="Cinpal – Confiança em avançar" width="1006" height="260" loading="lazy">
-  <p class="note">O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). Os de 2025 estão em amarelo porque podem precisar de revisão. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.</p>`;
+  ${goliveHTML()}
+  <p class="note">O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). A bolinha amarela indica que falta alguma parte no mapeamento (fluxo, regras, RACI, SIPOC ou dados) e a vermelha, que faltam todas. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.</p>`;
 }
 
 /* ---------- diagram ---------- */
