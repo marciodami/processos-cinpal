@@ -148,6 +148,24 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .canvas svg{display:block}
 .canvas img{display:block;max-width:none;background:#fff}
 .nav a.all{font-size:12.5px;font-weight:600;color:#F5B36B;padding-left:22px}
+.prints{display:flex;flex-direction:column;gap:12px}
+.prints-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.prints-h h3,.sub-h{font-size:17px;margin:0}
+.sub-h{margin-top:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pthumb{position:relative;display:block;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;aspect-ratio:4/3}
+.pthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.pthumb span{position:absolute;left:8px;top:8px;font:700 11px/1 var(--f-mono);background:rgba(36,42,48,.85);color:#fff;padding:4px 6px;border-radius:5px}
+.pthumb:hover,.pthumb:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(232,97,26,.25)}
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(15,18,21,.94);display:flex;flex-direction:column}
+.lb-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#E8ECEF;font-size:14px}
+.lb-c{font:700 13px var(--f-mono)}.lb-t{color:#B5C0C8;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:7px 12px;font:600 13px var(--f-body);text-decoration:none;cursor:pointer}
+.lb-btn:hover{background:rgba(255,255,255,.2)}
+.lb-img{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:0 56px 20px}
+.lb-img img{max-width:100%;height:auto;background:#fff;border-radius:6px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:34px;cursor:pointer}
+.lb-nav:hover{background:rgba(255,255,255,.24)}.lb-nav.prev{left:6px}.lb-nav.next{right:6px}
+@media (max-width:860px){.pgrid{grid-template-columns:repeat(2,1fr);gap:8px}.lb-img{padding:0 8px 16px}.lb-nav{width:36px;height:52px;top:auto;bottom:16px;transform:none}.lb-o{display:none}}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
 .crumbs a{color:var(--accent-ink);text-decoration:none;font-weight:600}.crumbs a:hover{text-decoration:underline}
 .crumbs .sep{color:var(--muted)}
@@ -417,7 +435,7 @@ function setAno(v){ state.ano=v; try{localStorage.setItem('pc-ano',v);}catch(e){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const statusCls=s=>(s==='Concluído'||s==='Mapeado em 2026')?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'warn':'muted'));
-const PARTS=[['fluxo',p=>nFlows(p)],['regras de negócio',p=>Object.keys(p.regras||{}).length],['RACI',p=>p.raci.length],['SIPOC',p=>p.sipoc.length],['dados',p=>p.tabelas.length]];
+const PARTS=[['fluxo',p=>nFlows(p)],['regras de negócio',p=>Object.keys(p.regras||{}).length],['RACI',p=>p.raci.length],['SIPOC',p=>p.sipoc.length],['dados',p=>p.tabelas.length+(p.prints||[]).length]];
 const faltando=p=>PARTS.filter(([n,f])=>!f(p)).map(([n])=>n);
 const compCls=p=>{const m=faltando(p).length; return m===0?'':(m===PARTS.length?'bad':'warn');};
 const compTitle=p=>{const m=faltando(p); return m.length?'Falta: '+m.join(', '):'Mapeamento completo';};
@@ -599,11 +617,35 @@ function sipocTab(p){
   const H=[['S','Fornecedores'],['I','Entradas'],['P','Processo'],['O','Saídas'],['C','Clientes']];
   return `<div class="tbl-wrap"><table class="sipoc"><thead><tr>${H.map(h=>`<th>${h[0]}<small>${h[1]}</small></th>`).join('')}</tr></thead><tbody>${p.sipoc.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+function printsHTML(p){
+  const P=p.prints||[]; if(!P.length) return '';
+  return `<section class="prints"><div class="prints-h"><h3>Prints do AS-IS</h3><span class="note">${P.length} ${P.length>1?'imagens':'imagem'} · telas de sistema, planilhas e etiquetas usadas hoje · clique para ampliar</span></div>
+  <div class="pgrid">${P.map((im,i)=>`<button type="button" class="pthumb" data-pi="${i}" aria-label="Ampliar print ${i+1}"><img src="${im.src}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async" alt="Print ${i+1} do AS-IS de ${esc(p.titulo)}"><span>${i+1}</span></button>`).join('')}</div>
+  <p class="note pmiss" hidden>Os prints ficam no site processoscinpal.pages.dev (são muitas imagens para esta prévia).</p></section>`;
+}
 function dataTab(p){
-  if(!p.tabelas.length) return `<div class="panel empty">Nenhum dado levantado neste mapeamento.</div>`;
+  const pr=printsHTML(p);
+  if(!p.tabelas.length) return pr?`<div class="stack">${pr}<div class="panel empty">A tradução dos campos (aba Tabelas AS IS) não foi preenchida.</div></div>`:`<div class="panel empty">Nenhum dado levantado neste mapeamento.</div>`;
   const byFile=new Map(); p.tabelas.forEach(t=>{const k=t[0]||'Sem nome'; if(!byFile.has(k)) byFile.set(k,{st:t[1],rows:[]}); byFile.get(k).rows.push(t);});
-  return `<div class="stack"><p class="note">${byFile.size} arquivos ou registros usados hoje, com ${p.tabelas.length} campos. É a base para planejar a carga de dados no SAP.</p>
+  return `<div class="stack">${pr}<h3 class="sub-h">O que significa cada campo</h3><p class="note">${byFile.size} arquivos ou registros usados hoje, com ${p.tabelas.length} campos. É a base para planejar a carga de dados no SAP.</p>
   ${[...byFile].map(([f,o],i)=>`<details class="file" ${i===0?'open':''}><summary>${esc(f)}<span>${o.rows.length} campos${o.st?' · '+esc(o.st):''}</span></summary><div class="tbl-wrap"><table><thead><tr><th>Campo</th><th>O que é</th></tr></thead><tbody>${o.rows.map(r=>`<tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}</div>`;
+}
+function mountPrints(p){
+  const g=document.querySelector('.pgrid'); if(!g) return;
+  const imgs=[...g.querySelectorAll('img')]; let bad=0;
+  imgs.forEach(im=>im.addEventListener('error',()=>{ im.closest('.pthumb').hidden=true; if(++bad===imgs.length){ g.hidden=true; document.querySelector('.pmiss').hidden=false; } }));
+  g.addEventListener('click',e=>{ const b=e.target.closest('.pthumb'); if(b) openLB(p,+b.dataset.pi); });
+}
+function openLB(p,i){
+  const P=p.prints; let k=i;
+  const lb=document.createElement('div'); lb.className='lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','Print ampliado');
+  lb.innerHTML=`<div class="lb-bar"><span class="lb-c"></span><span class="lb-t"></span><a class="lb-btn lb-o" target="_blank" rel="noopener">Abrir em nova aba</a><button type="button" class="lb-btn lb-x" aria-label="Fechar">✕</button></div><div class="lb-img"><img alt=""></div><button type="button" class="lb-nav prev" aria-label="Anterior">‹</button><button type="button" class="lb-nav next" aria-label="Próximo">›</button>`;
+  const show=()=>{ const im=P[k]; lb.querySelector('.lb-img img').src=im.src; lb.querySelector('.lb-img img').alt=`Print ${k+1} de ${P.length}`; lb.querySelector('.lb-c').textContent=`${k+1} / ${P.length}`; lb.querySelector('.lb-t').textContent=im.aba||''; lb.querySelector('.lb-o').href=im.src; lb.querySelector('.prev').hidden=k===0; lb.querySelector('.next').hidden=k===P.length-1; };
+  const close=()=>{ document.removeEventListener('keydown',key); lb.remove(); document.body.style.overflow=''; const t=document.querySelector(`.pthumb[data-pi="${k}"]`); if(t) t.focus(); };
+  const key=e=>{ if(e.key==='Escape') close(); else if(e.key==='ArrowRight'&&k<P.length-1){k++;show();} else if(e.key==='ArrowLeft'&&k>0){k--;show();} };
+  lb.querySelector('.lb-x').onclick=close; lb.querySelector('.prev').onclick=()=>{k--;show();}; lb.querySelector('.next').onclick=()=>{k++;show();};
+  lb.addEventListener('click',e=>{ if(e.target===lb||e.target.classList.contains('lb-img')) close(); });
+  document.addEventListener('keydown',key); document.body.appendChild(lb); document.body.style.overflow='hidden'; show(); lb.querySelector('.lb-x').focus();
 }
 function sapTab(p){
   const txt=esc(p.sap).replace(/\b([A-Z]{2,4}\d{2,3}[A-Z]?)\b/g,'<code>$1</code>');
@@ -613,9 +655,9 @@ const TAB_HINT={fluxo:'Fluxo: o passo a passo do processo como é feito hoje, co
  regras:'Regras: o que o processo é, onde as informações ficam hoje e as regras de negócio (prazos, alçadas, critérios, desafios).',
  raci:'RACI: quem executa (R), quem aprova (A), quem é consultado (C) e quem só é informado (I) em cada etapa.',
  sipoc:'SIPOC: quem fornece (S) o que entra (I), o processo (P), o que sai (O) e quem recebe (C).',
- dados:'Dados: as planilhas, sistemas e campos que a área usa hoje. É a base para saber o que vai precisar ser cadastrado ou migrado para o SAP.',
+ dados:'Dados: os prints das telas, planilhas e etiquetas usados hoje e o que significa cada campo. É a base para saber o que vai precisar ser cadastrado ou migrado para o SAP.',
  sap:'No SAP: como o padrão do SAP (best practice) costuma resolver este processo.'};
-const TABS=[['fluxo','Fluxo',p=>nFlows(p)],['regras','Regras',p=>Object.keys(p.regras).length],['raci','RACI',p=>p.raci.length],['sipoc','SIPOC',p=>p.sipoc.length],['dados','Dados',p=>p.tabelas.length],['sap','No SAP',()=>null]];
+const TABS=[['fluxo','Fluxo',p=>nFlows(p)],['regras','Regras',p=>Object.keys(p.regras).length],['raci','RACI',p=>p.raci.length],['sipoc','SIPOC',p=>p.sipoc.length],['dados','Dados',p=>p.tabelas.length+(p.prints||[]).length],['sap','No SAP',()=>null]];
 function proc(p){
   const tab=state.tab[p.id]||(nFlows(p)?'fluxo':'regras');
   const body={fluxo:flowTab,regras:rulesTab,raci:raciTab,sipoc:sipocTab,dados:dataTab,sap:sapTab}[tab](p);
@@ -638,7 +680,7 @@ function svgLight(svg){
   const cs=getComputedStyle(r); const out=svg.replace(/var\((--[\w-]+)\)/g,(m,v)=>cs.getPropertyValue(v).trim()||'#888');
   old===null?r.removeAttribute('data-theme'):r.setAttribute('data-theme',old); return out;
 }
-function toPNG(src,W,H){ return new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(2,8000/W,8000/H); const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); ok(c.toDataURL('image/png')); }; im.onerror=()=>no(new Error('imagem')); im.src=src; }); }
+function toPNG(src,W,H,o={}){ return new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(o.k||2,8000/W,8000/H); const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); ok(o.jpg?c.toDataURL('image/jpeg',0.85):c.toDataURL('image/png')); }; im.onerror=()=>no(new Error('imagem')); im.src=src; }); }
 async function fluxoPNGs(p){
   const out=[];
   for(const d of p.diagramas){ const r=drawDiagram(d); const svg=svgLight(r.svg); const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); try{ out.push({nome:d.nome,W:r.W,H:r.H,png:await toPNG(url,r.W,r.H)}); }catch(e){} }
@@ -693,6 +735,10 @@ async function baixarExcel(p,btn){
     if(p.tabelas.length){ head(ws,4,['Arquivo / registro','Onde fica','Campo','O que é']); p.tabelas.forEach((t,i)=>body(ws,5+i,t.slice(0,4),{band:1}));
       ws.autoFilter={from:{row:4,column:1},to:{row:4+p.tabelas.length,column:4}}; ws.views=[{state:'frozen',ySplit:4}]; }
     else ws.getCell(5,1).value='Nenhum dado levantado neste mapeamento.';
+    if((p.prints||[]).length){ ws=wb.addWorksheet('Prints AS-IS'); title(ws,'Prints do AS-IS (telas, planilhas e etiquetas usadas hoje)',12); let rr=4;
+      for(const [i,im] of p.prints.entries()){ let png; try{ png=await toPNG(im.src,im.w,im.h,{k:1,jpg:1}); }catch(e){ continue; }
+        ws.getCell(rr,1).value=`Print ${i+1}${im.aba?' · aba '+im.aba:''}`; ws.getCell(rr,1).font={bold:true}; rr+=1;
+        const w=Math.min(1200,im.w), h=Math.round(im.h*w/im.w); ws.addImage(wb.addImage({base64:png,extension:'jpeg'}),{tl:{col:0,row:rr},ext:{width:w,height:h}}); rr+=Math.ceil(h/20)+2; } }
     const buf=await wb.xlsx.writeBuffer();
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const fname=`${p.titulo.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w .()&+-]+/g,'-')} (${p.ano}).xlsx`;
@@ -712,7 +758,7 @@ function route(){
   if(p){
     document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab[p.id]=b.dataset.tab; try{localStorage.setItem('tab',b.dataset.tab)}catch(e){} rerender(p);});
     document.querySelectorAll('[data-diag]').forEach(b=>b.onclick=()=>{state.diag[p.id]=+b.dataset.diag; rerender(p);});
-    mountFlow(p); fitTables();
+    mountFlow(p); fitTables(); mountPrints(p);
     const xb=$('#xlsBtn'); if(xb) xb.onclick=()=>baixarExcel(p,xb);
   }
   document.querySelectorAll('[data-setano]').forEach(b=>b.onclick=()=>setAno(state.ano===b.dataset.setano?'todos':b.dataset.setano));
