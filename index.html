@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 /* sidebar */
 .side{--ink:#EEF1F3;--soft:#C3CCD3;--line:#3A444D;--line2:#313A42;--bg:#2C343C;--panel:#262D34;--accent-tint:rgba(255,106,43,.18);--accent-ink:#FF8A4C;--ok:#6CC495;--warn:#E3AE55;--muted:#A3AEB5;color:var(--ink);background:linear-gradient(180deg,rgba(36,42,48,.9),rgba(36,42,48,.97)),url(img/pattern.jpg) center top/520px repeat,#242A30;border-right:0;padding:22px 14px 0 max(14px,env(safe-area-inset-left,0px));position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
 .navs{display:flex;flex-direction:column;flex:1 0 auto}
-.brand{display:flex;flex-direction:column;gap:10px;padding:2px 8px 18px;text-decoration:none}
+.brand{display:flex;flex-direction:column;align-items:center;align-self:stretch;width:auto;text-align:center;gap:10px;padding:2px 0 18px;text-decoration:none}
 .brand img{width:168px;height:auto;display:block}
 .brand span{font:700 11.5px/1 var(--f-display);letter-spacing:2.2px;text-transform:uppercase;color:#FFFFFF;display:flex;align-items:center;gap:8px}
 .brand span::before{content:'';width:18px;height:3px;border-radius:2px;background:var(--brand-grad)}
@@ -336,6 +336,7 @@ a.stat:hover .go{text-decoration:underline}
 .logout{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;background:var(--ink);color:var(--panel);text-decoration:none;font-weight:600;font-size:14px}
 .logout:hover{opacity:.9}
 .menu-btn{display:none}
+@media (min-width:861px){.top-actions{display:none}.topline .brand{flex:1}}
 @media (max-width:860px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{min-width:0}
@@ -349,7 +350,7 @@ a.stat:hover .go{text-decoration:underline}
   .navs>#nav{margin-bottom:6px}
   .profile-wrap{position:static;margin-top:6px;padding:12px 0 6px;border-top:1px solid var(--line2);display:flex;flex-direction:column-reverse}
   .profile-menu{position:static;box-shadow:none;margin-top:8px}
-  .brand{padding-bottom:4px;gap:8px}
+  .brand{padding-bottom:4px;gap:8px;width:auto;align-self:auto;align-items:flex-start;text-align:left}
   .brand img{width:132px}
   .hero{padding:34px 22px 26px;min-height:0;background-position:left center}
   .phead{padding:24px 20px;background-size:auto 100%;background-position:right -140px center}
