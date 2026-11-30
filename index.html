@@ -276,6 +276,22 @@ details.file .tbl-wrap{border:0;border-radius:0 0 10px 10px}
 details.file .tbl-wrap.fit thead th{border-radius:0}
 .sap{border-left:4px solid var(--steel);background:var(--steel-tint);border-radius:0 12px 12px 0;padding:18px 22px;font-size:16px;line-height:1.6;max-width:80ch}
 .sap code,.mono{font:500 .9em var(--f-mono)}
+.sapt{display:flex;flex-direction:column;gap:10px;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.sapt h3{margin:0;font-size:19px}.sapt h4{margin:8px 0 0;font:700 12px/1.2 var(--f-body);letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
+.sapc{margin:0;line-height:1.6;max-width:85ch}
+.sapops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sapop{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.sapop.rec{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.sapop p{margin:0;font-size:14px;line-height:1.5;color:var(--soft)}
+.recb,.altb{align-self:flex-start;font:700 11px/1 var(--f-body);padding:4px 7px;border-radius:5px}
+.recb{background:rgba(46,160,90,.15);color:var(--ok)}.altb{background:var(--line2);color:var(--soft)}
+.sapsc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.scp{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:9px}
+.scp code{font:700 13px var(--f-mono);background:var(--brand-grad);color:#fff;padding:4px 7px;border-radius:5px;flex:none}
+.scp div{display:flex;flex-direction:column;gap:2px;min-width:0}.scp b{font-size:14px}.scp span{font-size:12px;color:var(--muted)}
+.saptc td:first-child,.saptc th:first-child{white-space:nowrap}.saptc code{font:700 13px var(--f-mono)}
+.sapglos{border:1px dashed var(--line);border-radius:10px;padding:10px 14px}.sapglos summary{cursor:pointer;font-weight:600}
+.sapglos p{margin:8px 0 0;line-height:1.55;font-size:14.5px}
 .note{font-size:13.5px;color:var(--soft)}
 /* home */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -434,7 +450,7 @@ const RULE_LABEL=[
  [/^Desafio/i,'Desafios e oportunidades'],[/^Oportunidade/i,'Oportunidades'],[/^Partes/i,'Áreas envolvidas'],[/^Pol[ií]tica/i,'Política'],
  [/^Procedimento/i,'Procedimento'],[/^Instru/i,'Instrução de setor'],[/^Sistemas/i,'Sistemas e registros']
 ];
-let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set(),openA:new Set(),ano:'todos'};
+let SAPKB=null; let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set(),openA:new Set(),ano:'todos'};
 try{ const v=localStorage.getItem('pc-ano'); if(v) state.ano=v; }catch(e){}
 const yrOk=p=>state.ano==='todos'||String(p.ano)===state.ano;
 const yrBadge=p=>`<span class="yr y${p.ano}" title="${p.ano===2025?'Mapeamento de 2025 (anterior ao projeto atual)':'Mapeamento de 2026 (projeto atual)'}">${p.ano}</span>`;
@@ -453,7 +469,7 @@ const lines=v=>String(v||'').split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').t
 function navHTML(filter){
   const f=(filter||'').toLowerCase();
   const cur=location.hash.slice(1);
-  const match=p=>!f||JSON.stringify([p.titulo,p.grupo,p.modulo,p.conceito,p.keyuser,p.head,p.status,p.atores,p.raci.map(r=>r.etapa),p.tabelas.map(t=>t[2]),(p.andamento||[]).map(l=>l.nome),(p.dentro||[]).map(l=>l.nome)]).toLowerCase().includes(f);
+  const match=p=>!f||JSON.stringify([p.titulo,p.grupo,p.modulo,p.conceito,p.keyuser,p.head,p.status,p.atores,p.raci.map(r=>r.etapa),p.tabelas.map(t=>t[2]),(p.andamento||[]).map(l=>l.nome),(p.dentro||[]).map(l=>l.nome),SAPKB?(p.sapx||[]).map(i=>{const t=SAPKB.temas[i];return t?[t.titulo,t.sc,t.tc.map(x=>x.c)]:''}):'']).toLowerCase().includes(f);
   return MODULES.map(m=>{
     const items=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)&&match(p));
     if(!items.length) return '';
@@ -662,15 +678,28 @@ function openLB(p,i){
   document.addEventListener('keydown',key); document.body.appendChild(lb); document.body.style.overflow='hidden'; show(); lb.querySelector('.lb-x').focus();
 }
 function sapTab(p){
-  const txt=esc(p.sap).replace(/\b([A-Z]{2,4}\d{2,3}[A-Z]?)\b/g,'<code>$1</code>');
-  return `<div class="stack"><div class="sap">${txt}</div><p class="note">${isQMPM(p)?'Recomendação do Head do módulo pelo padrão SAP (best practices). É ponto de partida para o workshop de fit-to-standard e pode mudar no Explore.':'Sugestão inicial pelo padrão SAP (best practices), a validar pelo Head de '+esc(p.modulo)+' e pela consultoria no Explore.'}</p></div>`;
+  const txt=esc(p.sap||'').replace(/\b([A-Z]{2,4}\d{2,3}[A-Z]?)\b/g,'<code>$1</code>');
+  const note=isQMPM(p)?'Recomendação do Head do módulo pelo padrão SAP (best practices). É ponto de partida para o workshop de fit-to-standard e pode mudar no Explore.':'Sugestão inicial pelo padrão SAP (best practices), a validar pelo Head de '+esc(p.modulo)+' e pela consultoria no Explore.';
+  const ts=SAPKB?(p.sapx||[]).map(i=>SAPKB.temas[i]).filter(Boolean):[];
+  const blocos=ts.map(t=>`<section class="sapt">
+    <h3>${esc(t.titulo)}</h3>
+    <p class="sapc">${esc(t.como)}</p>
+    <h4>Possibilidades</h4>
+    <div class="sapops">${t.op.map(o=>`<div class="sapop${o.rec?' rec':''}">${o.rec?'<span class="recb">Padrão recomendado (best practice)</span>':'<span class="altb">Alternativa</span>'}<b>${esc(o.t)}</b><p>${esc(o.d)}</p></div>`).join('')}</div>
+    ${t.sc.length?`<h4>Scope items do SAP Best Practices</h4><div class="sapsc">${t.sc.map(c=>{const x=SAPKB.scope[c]||{t:'',d:''};return `<div class="scp"><code>${esc(c)}</code><div><b>${esc(x.d)}</b><span>${esc(x.t)}</span></div></div>`;}).join('')}</div>`:''}
+    <h4>Transações (T-codes)</h4>
+    <div class="tbl-wrap"><table class="saptc"><thead><tr><th>T-code</th><th>O que é</th><th>Por que usar</th></tr></thead><tbody>${t.tc.map(x=>`<tr><td><code>${esc(x.c)}</code></td><td>${esc(x.n)}</td><td>${esc(x.p)}</td></tr>`).join('')}</tbody></table></div>
+  </section>`).join('');
+  return `<div class="stack">${txt?`<div class="sap"><b>Resumo para este processo:</b> ${txt}</div>`:''}
+  ${ts.length?`<details class="sapglos"><summary>Como ler esta aba</summary><p><b>Scope item</b> é um "pacote" de processo pronto do SAP Best Practices, com o passo a passo, a configuração e os testes já desenhados. Usar o scope item é o que chamamos de <i>fit-to-standard</i>: adaptar o processo ao padrão do SAP, em vez de adaptar o SAP ao processo.</p><p><b>T-code</b> (código de transação) é o atalho que abre uma tela no SAP. Digita-se o código no campo de comando (ex.: <code>QA32</code>). No SAP Fiori a mesma função aparece como um app com nome em português.</p><p><b>Padrão recomendado</b> é a opção que segue as best practices do SAP. As alternativas servem para casos específicos e devem ser discutidas no Explore.</p></details>${blocos}`:''}
+  <p class="note">${note} Os códigos de scope item podem mudar entre versões do S/4HANA; a lista oficial da versão da Cinpal está no SAP Signavio Process Navigator e será confirmada com a consultoria.</p></div>`;
 }
 const TAB_HINT={fluxo:'Fluxo: o passo a passo do processo como é feito hoje, com quem faz cada etapa (cada faixa é uma pessoa ou área).',
  regras:'Regras: o que o processo é, onde as informações ficam hoje e as regras de negócio (prazos, alçadas, critérios, desafios).',
  raci:'RACI: quem executa (R), quem aprova (A), quem é consultado (C) e quem só é informado (I) em cada etapa.',
  sipoc:'SIPOC: quem fornece (S) o que entra (I), o processo (P), o que sai (O) e quem recebe (C).',
  dados:'Dados: os prints das telas, planilhas e etiquetas usados hoje e o que significa cada campo. É a base para saber o que vai precisar ser cadastrado ou migrado para o SAP.',
- sap:'No SAP: como o padrão do SAP (best practice) costuma resolver este processo.'};
+ sap:'No SAP: como o processo fica no S/4HANA pelo padrão (fit-to-standard), as possibilidades, os scope items e as transações que serão usadas.'};
 const TABS=[['fluxo','Fluxo',p=>nFlows(p)],['regras','Regras',p=>Object.keys(p.regras).length],['raci','RACI',p=>p.raci.length],['sipoc','SIPOC',p=>p.sipoc.length],['dados','Dados',p=>p.tabelas.length+(p.prints||[]).length],['sap','No SAP',()=>null]];
 function proc(p){
   const tab=state.tab[p.id]||(nFlows(p)?'fluxo':'regras');
@@ -755,6 +784,20 @@ async function baixarExcel(p,btn){
       for(const [i,im] of p.prints.entries()){ let png; try{ png=await toPNG(im.src,im.w,im.h,{k:1,jpg:1}); }catch(e){ continue; }
         ws.getCell(rr,1).value=`Print ${i+1}${im.aba?' · aba '+im.aba:''}`; ws.getCell(rr,1).font={bold:true}; rr+=1;
         const w=Math.min(1200,im.w), h=Math.round(im.h*w/im.w); ws.addImage(wb.addImage({base64:png,extension:'jpeg'}),{tl:{col:0,row:rr},ext:{width:w,height:h}}); rr+=Math.ceil(h/20)+2; } }
+    const tsx=SAPKB?(p.sapx||[]).map(i=>SAPKB.temas[i]).filter(Boolean):[];
+    if(tsx.length||p.sap){ ws=wb.addWorksheet('No SAP'); title(ws,'Como fica no SAP S/4HANA (fit-to-standard)',4); fit(ws,[22,44,40,60]); let r2=4;
+      if(p.sap){ ws.mergeCells(r2,1,r2,4); const c=ws.getCell(r2,1); c.value='Resumo: '+p.sap; c.alignment={wrapText:true,vertical:'top'}; ws.getRow(r2).height=48; r2+=2; }
+      for(const t of tsx){ ws.mergeCells(r2,1,r2,4); const h=ws.getCell(r2,1); h.value=t.titulo; h.font={bold:true,size:13,color:{argb:'FF242A30'}}; r2++;
+        ws.mergeCells(r2,1,r2,4); const cc=ws.getCell(r2,1); cc.value=t.como; cc.alignment={wrapText:true,vertical:'top'}; ws.getRow(r2).height=62; r2+=2;
+        head(ws,r2,['Possibilidade','Opção','Descrição','']); ws.mergeCells(r2,3,r2,4); r2++;
+        for(const o of t.op){ body(ws,r2,[o.rec?'Padrão recomendado':'Alternativa',o.t,o.d,'']); ws.mergeCells(r2,3,r2,4); if(o.rec) ws.getCell(r2,1).font={bold:true,color:{argb:'FF1E8449'}}; r2++; }
+        r2++;
+        if(t.sc.length){ head(ws,r2,['Scope item','Para que serve','Nome no SAP','']); ws.mergeCells(r2,3,r2,4); r2++;
+          for(const c of t.sc){ const x=SAPKB.scope[c]||{t:'',d:''}; body(ws,r2,[c,x.d,x.t,'']); ws.mergeCells(r2,3,r2,4); r2++; } r2++; }
+        head(ws,r2,['T-code','O que é','Por que usar','']); ws.mergeCells(r2,3,r2,4); r2++;
+        for(const x of t.tc){ body(ws,r2,[x.c,x.n,x.p,'']); ws.mergeCells(r2,3,r2,4); ws.getCell(r2,1).font={bold:true}; r2++; }
+        r2+=2; }
+      ws.mergeCells(r2,1,r2,4); const nn=ws.getCell(r2,1); nn.value='Sugestão pelo padrão SAP (best practices), a validar no Explore. Os códigos de scope item podem mudar entre versões do S/4HANA.'; nn.font={italic:true,color:{argb:'FF56616B'}}; nn.alignment={wrapText:true}; }
     const buf=await wb.xlsx.writeBuffer();
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const fname=p.modulo.replace(/\//g,'-')+' - '+p.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*[\/\\\u2013\u2014]\s*|\s+-\s+/g,'_').replace(/[^\w .()&+-]+/g,'-').replace(/\s+/g,' ').trim()+'_('+p.ano+').xlsx';
@@ -810,7 +853,7 @@ function closeProfile(){ $('#profileMenu').hidden=true; $('#profileBtn').setAttr
 $('#profileBtn').addEventListener('click',e=>{ e.stopPropagation(); const open=$('#profileMenu').hidden; $('#profileMenu').hidden=!open; $('#profileBtn').setAttribute('aria-expanded',String(open)); });
 document.addEventListener('click',e=>{ if(!$('#profileMenu').hidden&&!e.target.closest('#profileWrap')) closeProfile(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeProfile(); });
-fetch('data.json').then(r=>r.json()).then(d=>{DATA=d; route();}).catch(()=>{$('#view').innerHTML='<div class="panel empty">Não foi possível carregar os dados dos processos. Recarregue a página.</div>';});
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('sap_kb.json').then(r=>r.json()).catch(()=>null)]).then(([d,k])=>{DATA=d; SAPKB=k; route();}).catch(()=>{$('#view').innerHTML='<div class="panel empty">Não foi possível carregar os dados dos processos. Recarregue a página.</div>';});
 </script>
 
 </body>
