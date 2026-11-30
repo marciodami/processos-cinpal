@@ -67,7 +67,7 @@ button{font:inherit;color:inherit}
 .nav a:hover{background:var(--bg)}
 .nav a[aria-current="page"]{background:var(--accent-tint);color:var(--accent-ink);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ok)}
-.dot.warn{background:var(--warn)} .dot.muted{background:var(--muted)} .dot.steel{background:var(--steel)}
+.dot.warn{background:var(--warn)} .dot.muted{background:var(--muted)} .dot.steel{background:var(--steel)} .dot.bad{background:#D64545}
 .nav a.pend{opacity:.62;font-style:italic}
 .card.pend{border-style:dashed;background:transparent}
 .card.pend h3{color:var(--soft)}
@@ -334,10 +334,9 @@ a.stat:hover .go{text-decoration:underline}
 const MODULES=[{"sigla": "QM", "nome": "Qualidade", "areas": ["Qualidade", "Laboratório (TTU)", "Lean e Performance"]}, {"sigla": "PM", "nome": "Manutenção", "areas": ["Manutenção"]}, {"sigla": "PP", "nome": "Produção", "areas": ["Engenharia de Produto", "Engenharia de Usinagem", "Engenharia de Forjaria", "Fundição", "PCP", "Tratamento Térmico"]}, {"sigla": "MM", "nome": "Compras", "areas": ["Almoxarifado", "Central de Cadastro", "Comex", "Compras"]}, {"sigla": "SD", "nome": "Vendas", "areas": ["Expedição", "Vendas Montadora", "Vendas Reposição"]}, {"sigla": "FI/CO", "nome": "Finanças e Controladoria", "curto": "Finanças", "areas": ["Controladoria", "Contabilidade", "Custos", "Fiscal", "FP&A", "Tesouraria", "Supply Chain"]}, {"sigla": "GRC", "nome": "Riscos e Compliance", "curto": "Compliance", "areas": ["Controles Internos", "Projetos"]}, {"sigla": "TI", "nome": "Tecnologia da Informação", "curto": "Tecnologia", "areas": ["TI"]}];
 MODULES.sort((a,b)=>(a.curto||a.nome).localeCompare(b.curto||b.nome,'pt'));
 MODULES.forEach(m=>m.areas.sort((a,b)=>a.localeCompare(b,'pt')));
-const ANDAMENTO={"total": 100, "Concluído": 100};
 const ENTREGAS=["FlowPlan", "Lista de processos e sistemas", "RACI", "SIPOC", "Fluxograma", "Regras de negócio", "Telas", "Tabelas"];
 const ALERTS={
- 'inspecoes-tecnicas':'Consta como “Concluído” na planilha de andamento, mas a pasta só tem o modelo em branco, sem fluxo no Bizagi. Decidir: mapear ou eliminar (governança indicou “validar na base”, coberto pela Preventiva).',
+ 'inspecoes-tecnicas':'A pasta deste processo só tem o modelo em branco, sem fluxo no Bizagi. Decidir: mapear ou considerar coberto pela Manutenção Preventiva.',
  'cep-spc':'O próprio procedimento tem regras divergentes: critério de capabilidade 1,67 em um ponto e 1,33 em outro, e tipos de gráfico diferentes no texto e no anexo. Definir antes do Explore.',
  'calibracao-de-equipamentos':'Existem dois processos de calibração: este (instrumentos de segurança e manutenção) e o MSA da Qualidade (instrumentos de medição de peças). No SAP, o recomendado é um processo único, com dono por tipo de instrumento.',
  'msa-e-calibracao-de-instrumentos':'A calibração também aparece na Manutenção (instrumentos de segurança). No SAP, o recomendado é um processo único, com dono por tipo de instrumento.',
@@ -378,6 +377,10 @@ function setAno(v){ state.ano=v; try{localStorage.setItem('pc-ano',v);}catch(e){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const statusCls=s=>(s==='Concluído'||s==='Mapeado em 2026')?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'warn':'muted'));
+const PARTS=[['fluxo',p=>nFlows(p)],['regras de negócio',p=>Object.keys(p.regras||{}).length],['RACI',p=>p.raci.length],['SIPOC',p=>p.sipoc.length],['dados',p=>p.tabelas.length]];
+const faltando=p=>PARTS.filter(([n,f])=>!f(p)).map(([n])=>n);
+const compCls=p=>{const m=faltando(p).length; return m===0?'':(m===PARTS.length?'bad':'warn');};
+const compTitle=p=>{const m=faltando(p); return m.length?'Falta: '+m.join(', '):'Mapeamento completo';};
 const nFlows=p=>p.diagramas.length||(p.imagens||[]).length;
 const isQMPM=p=>p.modulo==='QM'||p.modulo==='PM';
 const lines=v=>String(v||'').split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
@@ -391,7 +394,7 @@ function navHTML(filter){
     if(!items.length) return '';
     const open=!!f||items.some(p=>p.id===cur)||state.open.has(m.sigla);
     const multi=m.areas.filter(a=>items.some(p=>p.grupo===a)).length>1;
-    const li=p=>`<li><a href="#${p.id}" ${p.pendente?'class="pend" title="Arquivos ainda não estão no site"':''} ${cur===p.id?'aria-current="page"':''}><i class="dot ${statusCls(p.status)==='ok'?'':statusCls(p.status)}"></i>${esc(p.titulo)}${p.ano===2025?'<span class="yt" title="Mapeamento de 2025">2025</span>':''}</a></li>`;
+    const li=p=>`<li><a href="#${p.id}" ${p.pendente?'class="pend" title="Arquivos ainda não estão no site"':''} ${cur===p.id?'aria-current="page"':''}><i class="dot ${compCls(p)}" title="${compTitle(p)}"></i>${esc(p.titulo)}${p.ano===2025?'<span class="yt" title="Mapeamento de 2025">2025</span>':''}</a></li>`;
     const body=m.areas.map(a=>{const it=items.filter(p=>p.grupo===a); if(!it.length) return ''; return (multi?`<li class="area">${esc(a)}</li>`:'')+it.map(li).join('');}).join('');
     return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${body}</ul></details>`;
   }).join('')||'<div class="nav-empty"><img src="img/lupa.jpg" alt=""><span>Nenhum processo encontrado. Tente outra palavra.</span></div>';
@@ -522,9 +525,8 @@ function rulesTab(p){
     ${p.keyuser?`<dt>Key user</dt><dd>${esc(p.keyuser)}</dd>`:''}
     ${(p.dentro||[]).length?`<dt>Também neste fluxo</dt><dd><ul class="lines">${p.dentro.map(l=>`<li>${esc(l.nome)} · ${esc(l.status)}</li>`).join('')}</ul></dd>`:''}
     ${p.conclusao?`<dt>Concluído em</dt><dd>${esc(p.conclusao)}</dd>`:''}
-    ${p.entregas?`<dt>Entregas no andamento</dt><dd>${checks(p.entregas)}</dd>`:''}
     ${p.arquivo?`<dt>Planilha de origem</dt><dd>${esc(p.arquivo)}</dd>`:''}
-    ${(p.falta||[]).length?`<dt>Falta no mapeamento</dt><dd>${esc(p.falta.join(', '))}</dd>`:''}
+    ${faltando(p).length?`<dt>Falta no mapeamento</dt><dd>${esc(faltando(p).join(', '))}</dd>`:''}
     ${p.pdfs.length?`<dt>PDFs no pacote</dt><dd>${esc(p.pdfs.join(' · '))}</dd>`:''}
   </dl></div>`;
   return `<div class="stack">${kv}${entries.length?`<div class="rules">${cards}</div>`:`<div class="panel empty">Regras de negócio não preenchidas.</div>`}</div>`;
@@ -553,21 +555,7 @@ function sapTab(p){
   return `<div class="stack"><div class="sap">${txt}</div><p class="note">${isQMPM(p)?'Recomendação do Head do módulo pelo padrão SAP (best practices). É ponto de partida para o workshop de fit-to-standard e pode mudar no Explore.':'Sugestão inicial pelo padrão SAP (best practices), a validar pelo Head de '+esc(p.modulo)+' e pela consultoria no Explore.'}</p></div>`;
 }
 const TABS=[['fluxo','Fluxo',p=>nFlows(p)],['regras','Regras',p=>Object.keys(p.regras).length],['raci','RACI',p=>p.raci.length],['sipoc','SIPOC',p=>p.sipoc.length],['dados','Dados',p=>p.tabelas.length],['sap','No SAP',()=>null]];
-function pendPage(p){
-  const l=p.andamento[0];
-  const msg=p.status==='Concluído'?'Este mapeamento consta como concluído na planilha de andamento, mas os arquivos (fluxo do Bizagi e planilha Excel) ainda não estão na pasta de mapeamentos. Assim que chegarem, ele aparece aqui completo.':(p.status==='Em andamento'?'Este mapeamento está em andamento. Assim que a área concluir e enviar os arquivos, ele aparece aqui completo.':'Este mapeamento ainda não começou.');
-  return `<section class="phead"><p class="eyebrow">${esc(p.modulo)}${p.grupo!==p.modulo?' · '+esc(p.grupo):''}</p><h1>${esc(p.titulo)}</h1>
-  <div class="meta"><span class="pill ${statusCls(p.status)}">${esc(p.status)}</span><span class="pill steel">Sem arquivos no site</span></div></section>
-  <div class="stack"><div class="panel"><p style="margin:0 0 14px">${msg}</p><dl class="kv">
-    ${p.head?`<dt>Head responsável</dt><dd>${esc(p.head)}</dd>`:''}
-    ${p.keyuser?`<dt>Key user</dt><dd>${esc(p.keyuser)}</dd>`:''}
-    ${p.conclusao?`<dt>Concluído em</dt><dd>${esc(p.conclusao)}</dd>`:''}
-    <dt>Entregas no andamento</dt><dd>${checks(p.entregas)}</dd>
-  </dl></div></div>`;
-}
-function checks(e){ return e?`<ul class="checks">${ENTREGAS.map((n,k)=>`<li class="${e[k]?'on':''}">${esc(n)}</li>`).join('')}</ul>`:'—'; }
 function proc(p){
-  if(p.pendente) return pendPage(p);
   const tab=state.tab[p.id]||(nFlows(p)?'fluxo':'regras');
   const body={fluxo:flowTab,regras:rulesTab,raci:raciTab,sipoc:sipocTab,dados:dataTab,sap:sapTab}[tab](p);
   return `<section class="phead"><p class="eyebrow">${esc(p.modulo)}${p.grupo!==p.modulo?' · '+esc(p.grupo):''}${p.keyuser?' · key user '+esc(p.keyuser):''}</p><h1>${esc(p.titulo)}</h1>
@@ -578,44 +566,6 @@ function proc(p){
   ${p.gemeo?`<p class="note">${p.ano===2025?'Versão atual (2026)':'Versão anterior (2025)'}: <a href="#${p.gemeo}">${esc((DATA.find(x=>x.id===p.gemeo)||{}).titulo||'abrir')}</a></p>`:''}
   <div class="tabs" role="tablist">${TABS.map(([k,l,c])=>{const n=c(p);return `<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}${n!=null?`<span class="n">${n}</span>`:''}</button>`;}).join('')}</div>
   <div role="tabpanel">${body}</div>`;
-}
-const STATUS_PAGES=[['concluido','Concluído','Processos concluídos','Mapeamentos que a planilha de andamento marca como concluídos.'],
-  ['em-andamento','Em andamento','Processos em andamento','Mapeamentos que já começaram, mas ainda não terminaram.'],
-  ['nao-iniciado','Não iniciado','Processos não iniciados','Mapeamentos da lista de críticos que ainda não começaram.']];
-function trackerLines(){
-  const m=new Map();
-  DATA.forEach(p=>{
-    (p.andamento||[]).forEach(l=>{ if(!m.has(l.linha)) m.set(l.linha,{...l,id:p.id,modulo:p.modulo,grupo:p.grupo,keyuser:p.keyuser,host:null,pendente:p.pendente,titulo:p.titulo}); });
-  });
-  DATA.forEach(p=>{
-    (p.dentro||[]).forEach(l=>{ if(!m.has(l.linha)) m.set(l.linha,{...l,id:p.id,modulo:p.modulo,grupo:p.grupo,keyuser:p.keyuser,host:p.titulo,pendente:false}); });
-  });
-  return [...m.values()];
-}
-function statusPage(key){
-  const cfg=STATUS_PAGES.find(x=>x[0]===key)||STATUS_PAGES[0];
-  const all=trackerLines(), lines=all.filter(l=>l.status===cfg[1]);
-  const count=k=>all.filter(l=>l.status===STATUS_PAGES.find(x=>x[0]===k)[1]).length;
-  const row=l=>{
-    const notes=[];
-    if(l.host) notes.push('Dentro do mapeamento “'+l.host+'”');
-    else if(l.titulo&&l.titulo!==l.nome) notes.push('No site: “'+l.titulo+'”');
-    if(l.pendente&&l.status==='Concluído') notes.push('Arquivos ainda não estão no site');
-    if(l.keyuser) notes.push('Key user: '+l.keyuser);
-    return `<li><a href="#${l.id}"><span class="nm"><b>${esc(l.nome)}</b><small>${esc(notes.join(' · '))}</small></span><span class="arr" aria-hidden="true">›</span></a></li>`;
-  };
-  const body=MODULES.map(m=>{
-    const ml=lines.filter(l=>l.modulo===m.sigla); if(!ml.length) return '';
-    return `<div class="mod-h"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${ml.length}</span></div>`+
-      m.areas.map(a=>{const al=ml.filter(l=>l.grupo===a).sort((x,y)=>x.nome.localeCompare(y.nome,'pt')); if(!al.length) return '';
-        return `<div class="area-h"><h3>${esc(a)}</h3><span class="note">${al.length} processo${al.length>1?'s':''}</span></div><ul class="st-list">${al.map(row).join('')}</ul>`;}).join('');
-  }).join('');
-  return `<a class="st-back" href="#inicio">← Visão geral</a>
-  <section class="phead"><p class="eyebrow">Andamento dos processos críticos</p><h1>${esc(cfg[2])}</h1>
-  <div class="meta"><span class="pill ${statusCls(cfg[1])}">${lines.length} de ${all.length}</span></div><p class="lede">${esc(cfg[3])} Clique em um processo para abrir.</p></section>
-  <nav class="st-chips" aria-label="Filtrar por status">${STATUS_PAGES.map(x=>`<a href="#status-${x[0]}" ${x[0]===cfg[0]?'aria-current="page"':''}>${esc(x[1])} <b>${count(x[0])}</b></a>`).join('')}</nav>
-  ${body||'<div class="panel empty">Nenhum processo com este status.</div>'}
-  <p class="note">Fonte: planilha “Andamento do Mapeamento de Processos Críticos 2026”, aba MAPEAMENTO.</p>`;
 }
 function route(){
   const id=location.hash.slice(1); const p=DATA.find(x=>x.id===id);
