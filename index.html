@@ -215,7 +215,7 @@ details.file .tbl-wrap.fit thead th{border-radius:0}
 .note{font-size:13px;color:var(--soft)}
 /* home */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 button.stat{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%}
 button.stat:hover{border-color:var(--accent);transform:translateY(-2px)}
 button.stat .go{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--accent-ink)}
@@ -377,7 +377,7 @@ const yrBadge=p=>`<span class="yr y${p.ano}" title="${p.ano===2025?'Mapeamento d
 function setAno(v){ state.ano=v; try{localStorage.setItem('pc-ano',v);}catch(e){} route(); }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const statusCls=s=>s==='Concluído'?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'warn':'muted'));
+const statusCls=s=>(s==='Concluído'||s==='Mapeado em 2026')?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'warn':'muted'));
 const nFlows=p=>p.diagramas.length||(p.imagens||[]).length;
 const isQMPM=p=>p.modulo==='QM'||p.modulo==='PM';
 const lines=v=>String(v||'').split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
@@ -416,22 +416,20 @@ function home(){
   return `<section class="hero"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section>
   <div class="stats">
-    <a class="stat" href="#status-concluido" aria-label="Ver os processos críticos concluídos"><b>${ANDAMENTO['Concluído']||0}/${ANDAMENTO.total}</b><span>processos críticos concluídos</span><span class="go">Ver lista →</span></a>
-    <a class="stat" href="#status-em-andamento" aria-label="Ver os processos em andamento"><b>${ANDAMENTO['Em andamento']||0}</b><span>em andamento</span><span class="go">Ver lista →</span></a>
-    <a class="stat" href="#status-nao-iniciado" aria-label="Ver os processos não iniciados"><b>${ANDAMENTO['Não iniciado']||0}</b><span>não iniciados</span><span class="go">Ver lista →</span></a>
+    <div class="stat"><b>${DATA.length}</b><span>processos AS-IS no site</span></div>
     <div class="stat"><b>${flows}</b><span>fluxos desenhados no site</span></div>
     <button type="button" class="stat" data-setano="2026"><b>${DATA.filter(p=>p.ano===2026).length}<span class="yr y2026">2026</span></b><span>processos mapeados em 2026 (projeto atual)</span><span class="go">${state.ano==='2026'?'Filtro ativo · mostrar todos':'Mostrar só 2026 →'}</span></button>
-    <button type="button" class="stat" data-setano="2025"><b>${DATA.filter(p=>p.ano===2025).length}<span class="yr y2025">2025</span></b><span>processos mapeados em 2025 (referência, a revisar)</span><span class="go">${state.ano==='2025'?'Filtro ativo · mostrar todos':'Mostrar só 2025 →'}</span></button>
+    <button type="button" class="stat" data-setano="2025"><b>${DATA.filter(p=>p.ano===2025).length}<span class="yr y2025">2025</span></b><span>processos mapeados em 2025 (a revisar)</span><span class="go">${state.ano==='2025'?'Filtro ativo · mostrar todos':'Mostrar só 2025 →'}</span></button>
   </div>
   ${modPie()}
   <div class="tip"><img src="img/lupa.jpg" alt="" width="300" height="353"><div><b>Procure qualquer processo</b><p>A busca do menu encontra pelo nome do processo, pela área, por quem participa ou por um campo de dados, como “OM”, “rebate” ou “centro de custo”.</p></div></div>
-  <div class="yr-legend"><b>Ano do mapeamento:</b><span><span class="yr y2026">2026</span> mapeamento atual do projeto (${DATA.filter(p=>p.ano===2026).length})</span><span><span class="yr y2025">2025</span> mapeamento anterior, só como referência (${DATA.filter(p=>p.ano===2025).length})</span><span class="note">Use o filtro Todos · 2026 · 2025 no menu.</span></div>
+  <div class="yr-legend"><b>Ano do mapeamento:</b><span><span class="yr y2026">2026</span> mapeamento atual do projeto (${DATA.filter(p=>p.ano===2026).length})</span><span><span class="yr y2025">2025</span> mapeamento anterior, a revisar (${DATA.filter(p=>p.ano===2025).length})</span><span class="note">Use o filtro Todos · 2026 · 2025 no menu.</span></div>
   ${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
     return `<div class="mod-h" id="mod-${m.sigla.replace('/','')}"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2></div>`+
     m.areas.map(a=>{const it=mp.filter(p=>p.grupo===a); if(!it.length) return ''; const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
       return `<div class="area-h"><h3>${esc(a)}</h3>${ku.length?`<span class="note">Key user: ${esc(ku.join(', '))}</span>`:`<span class="note">${it.length} processo${it.length>1?'s':''}</span>`}</div><div class="cards">${it.map(card).join('')}</div>`;}).join('');}).join('')}
   <img class="capa" src="img/capa.jpg" alt="Cinpal – Confiança em avançar" width="1006" height="260" loading="lazy">
-  <p class="note">Status, nomes, áreas, Heads e key users: planilha oficial “Andamento do Mapeamento de Processos Críticos 2026” (aba MAPEAMENTO), sem os itens que a governança mandou eliminar. Conteúdo: pacotes de mapeamento AS-IS de cada área (Bizagi e Excel) — os de 2026 são do projeto atual; os de 2025 vêm dos mapeamentos anteriores (versão AS-IS 2.0 quando havia) e servem só de referência. Itens em itálico no menu ainda não têm os arquivos no site; “Fora da lista” são mapeamentos que vieram nas pastas mas não estão no andamento. Em QM e PM, a recomendação SAP é do Head do módulo; nos demais módulos é uma sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo. Tudo será confirmado no Explore.</p>`;
+  <p class="note">O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). Os de 2025 estão em amarelo porque podem precisar de revisão. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.</p>`;
 }
 
 /* ---------- diagram ---------- */
@@ -524,7 +522,6 @@ function rulesTab(p){
     <dt>Onde fica hoje</dt><dd>${esc(lines(p.armazenamento).join(' · ')||'—')}</dd>
     ${p.head?`<dt>Head responsável</dt><dd>${esc(p.head)}</dd>`:''}
     ${p.keyuser?`<dt>Key user</dt><dd>${esc(p.keyuser)}</dd>`:''}
-    <dt>Andamento oficial</dt><dd>${(p.andamento||[]).length?`<ul class="lines">${p.andamento.map(l=>`<li>${esc(l.nome)} · ${esc(l.status)}</li>`).join('')}</ul>`:'Não está na planilha de andamento dos processos críticos.'}</dd>
     ${(p.dentro||[]).length?`<dt>Também neste fluxo</dt><dd><ul class="lines">${p.dentro.map(l=>`<li>${esc(l.nome)} · ${esc(l.status)}</li>`).join('')}</ul></dd>`:''}
     ${p.conclusao?`<dt>Concluído em</dt><dd>${esc(p.conclusao)}</dd>`:''}
     ${p.entregas?`<dt>Entregas no andamento</dt><dd>${checks(p.entregas)}</dd>`:''}
@@ -624,7 +621,7 @@ function statusPage(key){
 }
 function route(){
   const id=location.hash.slice(1); const p=DATA.find(x=>x.id===id);
-  $('#view').innerHTML=p?proc(p):(id.startsWith('status-')?statusPage(id.slice(7)):home());
+  $('#view').innerHTML=p?proc(p):home();
   renderNav();
   if(p){
     document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab[p.id]=b.dataset.tab; try{localStorage.setItem('tab',b.dataset.tab)}catch(e){} rerender(p);});
