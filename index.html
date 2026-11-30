@@ -215,7 +215,11 @@ details.file .tbl-wrap.fit thead th{border-radius:0}
 .note{font-size:13px;color:var(--soft)}
 /* home */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:1100px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button.stat{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%}
+button.stat:hover{border-color:var(--accent);transform:translateY(-2px)}
+button.stat .go{display:block;margin-top:10px;font-size:13px;font-weight:600;color:var(--accent-ink)}
+.stat .yr{vertical-align:middle;margin-left:8px;font-size:12px}
 a.stat{color:inherit;text-decoration:none;display:block;transition:border-color .15s,transform .15s}
 a.stat:hover{border-color:var(--accent);transform:translateY(-2px)}
 a.stat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -327,7 +331,7 @@ a.stat:hover .go{text-decoration:underline}
 </div>
 
 <script>
-const MODULES=[{"sigla": "QM", "nome": "Qualidade", "areas": ["Qualidade", "Laboratório (TTU)", "Lean e Performance"]}, {"sigla": "PM", "nome": "Manutenção", "areas": ["Manutenção"]}, {"sigla": "PP", "nome": "Produção", "areas": ["Engenharia de Produto", "Engenharia de Usinagem", "Engenharia de Forjaria", "Fundição", "Tratamento Térmico"]}, {"sigla": "MM", "nome": "Compras", "areas": ["Compras"]}, {"sigla": "SD", "nome": "Vendas", "areas": ["Vendas Reposição"]}, {"sigla": "FI/CO", "nome": "Finanças e Controladoria", "curto": "Finanças", "areas": ["Controladoria", "Contabilidade", "Custos", "Fiscal", "FP&A", "Tesouraria", "Supply Chain"]}, {"sigla": "GRC", "nome": "Riscos e Compliance", "curto": "Compliance", "areas": ["Controles Internos", "Projetos"]}, {"sigla": "TI", "nome": "Tecnologia da Informação", "curto": "Tecnologia", "areas": ["TI"]}];
+const MODULES=[{"sigla": "QM", "nome": "Qualidade", "areas": ["Qualidade", "Laboratório (TTU)", "Lean e Performance"]}, {"sigla": "PM", "nome": "Manutenção", "areas": ["Manutenção"]}, {"sigla": "PP", "nome": "Produção", "areas": ["Engenharia de Produto", "Engenharia de Usinagem", "Engenharia de Forjaria", "Fundição", "PCP", "Tratamento Térmico"]}, {"sigla": "MM", "nome": "Compras", "areas": ["Almoxarifado", "Central de Cadastro", "Comex", "Compras"]}, {"sigla": "SD", "nome": "Vendas", "areas": ["Expedição", "Vendas Montadora", "Vendas Reposição"]}, {"sigla": "FI/CO", "nome": "Finanças e Controladoria", "curto": "Finanças", "areas": ["Controladoria", "Contabilidade", "Custos", "Fiscal", "FP&A", "Tesouraria", "Supply Chain"]}, {"sigla": "GRC", "nome": "Riscos e Compliance", "curto": "Compliance", "areas": ["Controles Internos", "Projetos"]}, {"sigla": "TI", "nome": "Tecnologia da Informação", "curto": "Tecnologia", "areas": ["TI"]}];
 MODULES.sort((a,b)=>(a.curto||a.nome).localeCompare(b.curto||b.nome,'pt'));
 MODULES.forEach(m=>m.areas.sort((a,b)=>a.localeCompare(b,'pt')));
 const ANDAMENTO={"total": 100, "Concluído": 100};
@@ -373,7 +377,7 @@ const yrBadge=p=>`<span class="yr y${p.ano}" title="${p.ano===2025?'Mapeamento d
 function setAno(v){ state.ano=v; try{localStorage.setItem('pc-ano',v);}catch(e){} route(); }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const statusCls=s=>s==='Concluído'?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'steel':'muted'));
+const statusCls=s=>s==='Concluído'?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'warn':'muted'));
 const nFlows=p=>p.diagramas.length||(p.imagens||[]).length;
 const isQMPM=p=>p.modulo==='QM'||p.modulo==='PM';
 const lines=v=>String(v||'').split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
@@ -416,6 +420,8 @@ function home(){
     <a class="stat" href="#status-em-andamento" aria-label="Ver os processos em andamento"><b>${ANDAMENTO['Em andamento']||0}</b><span>em andamento</span><span class="go">Ver lista →</span></a>
     <a class="stat" href="#status-nao-iniciado" aria-label="Ver os processos não iniciados"><b>${ANDAMENTO['Não iniciado']||0}</b><span>não iniciados</span><span class="go">Ver lista →</span></a>
     <div class="stat"><b>${flows}</b><span>fluxos desenhados no site</span></div>
+    <button type="button" class="stat" data-setano="2026"><b>${DATA.filter(p=>p.ano===2026).length}<span class="yr y2026">2026</span></b><span>processos mapeados em 2026 (projeto atual)</span><span class="go">${state.ano==='2026'?'Filtro ativo · mostrar todos':'Mostrar só 2026 →'}</span></button>
+    <button type="button" class="stat" data-setano="2025"><b>${DATA.filter(p=>p.ano===2025).length}<span class="yr y2025">2025</span></b><span>processos mapeados em 2025 (referência, a revisar)</span><span class="go">${state.ano==='2025'?'Filtro ativo · mostrar todos':'Mostrar só 2025 →'}</span></button>
   </div>
   ${modPie()}
   <div class="tip"><img src="img/lupa.jpg" alt="" width="300" height="353"><div><b>Procure qualquer processo</b><p>A busca do menu encontra pelo nome do processo, pela área, por quem participa ou por um campo de dados, como “OM”, “rebate” ou “centro de custo”.</p></div></div>
@@ -625,6 +631,7 @@ function route(){
     document.querySelectorAll('[data-diag]').forEach(b=>b.onclick=()=>{state.diag[p.id]=+b.dataset.diag; rerender(p);});
     mountFlow(p); fitTables();
   }
+  document.querySelectorAll('[data-setano]').forEach(b=>b.onclick=()=>setAno(state.ano===b.dataset.setano?'todos':b.dataset.setano));
   document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});});
   $('#side').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false');
 }
