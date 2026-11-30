@@ -20,17 +20,17 @@
   --f-display:'Archivo',system-ui,sans-serif; --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#171C21; --panel:#20262C; --ink:#E9EDF0; --soft:#A6B1BA; --line:#323B44; --line2:#283038; --band:rgba(247,147,30,.075);
+  --bg:#171C21; --panel:#20262C; --ink:#E9EDF0; --soft:#BFC9D1; --line:#323B44; --line2:#283038; --band:rgba(247,147,30,.075);
   --accent:#FF6A2B; --accent-ink:#FF8A4C; --accent-tint:#3B2418;
   --steel:#8FB4CC; --steel-tint:#1F2F3A;
-  --ok:#6CC495; --ok-tint:#1C3227; --warn:#E3AE55; --warn-tint:#352A16; --muted:#8C989F; --muted-tint:#263037;
+  --ok:#6CC495; --ok-tint:#1C3227; --warn:#E3AE55; --warn-tint:#352A16; --muted:#A3AEB5; --muted-tint:#263037;
   --lane:#1E272D; --lane-head:#26323A; --task:#222D34; --task-line:#7D97A6; --gate:#3A3220; --gate-line:#D6A83E;
   --start:#6CC495; --end:#FF8A74; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#171C21; --panel:#20262C; --ink:#E9EDF0; --soft:#A6B1BA; --line:#323B44; --line2:#283038; --band:rgba(247,147,30,.075);
+  --bg:#171C21; --panel:#20262C; --ink:#E9EDF0; --soft:#BFC9D1; --line:#323B44; --line2:#283038; --band:rgba(247,147,30,.075);
   --accent:#FF6A2B; --accent-ink:#FF8A4C; --accent-tint:#3B2418;
   --steel:#8FB4CC; --steel-tint:#1F2F3A;
-  --ok:#6CC495; --ok-tint:#1C3227; --warn:#E3AE55; --warn-tint:#352A16; --muted:#8C989F; --muted-tint:#263037;
+  --ok:#6CC495; --ok-tint:#1C3227; --warn:#E3AE55; --warn-tint:#352A16; --muted:#A3AEB5; --muted-tint:#263037;
   --lane:#1E272D; --lane-head:#26323A; --task:#222D34; --task-line:#7D97A6; --gate:#3A3220; --gate-line:#D6A83E;
   --start:#6CC495; --end:#FF8A74; color-scheme:dark}
 *{box-sizing:border-box}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100%}
 /* sidebar */
-.side{--ink:#EEF1F3;--soft:#A9B3BB;--line:#3A444D;--line2:#313A42;--bg:#2C343C;--panel:#262D34;--accent-tint:rgba(255,106,43,.18);--accent-ink:#FF8A4C;--ok:#6CC495;--warn:#E3AE55;--muted:#8C989F;color:var(--ink);background:linear-gradient(180deg,rgba(36,42,48,.9),rgba(36,42,48,.97)),url(img/pattern.jpg) center top/520px repeat,#242A30;border-right:0;padding:22px 14px 0 max(14px,env(safe-area-inset-left,0px));position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.side{--ink:#EEF1F3;--soft:#C3CCD3;--line:#3A444D;--line2:#313A42;--bg:#2C343C;--panel:#262D34;--accent-tint:rgba(255,106,43,.18);--accent-ink:#FF8A4C;--ok:#6CC495;--warn:#E3AE55;--muted:#A3AEB5;color:var(--ink);background:linear-gradient(180deg,rgba(36,42,48,.9),rgba(36,42,48,.97)),url(img/pattern.jpg) center top/520px repeat,#242A30;border-right:0;padding:22px 14px 0 max(14px,env(safe-area-inset-left,0px));position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
 .navs{display:flex;flex-direction:column;flex:1 0 auto}
 .brand{display:flex;flex-direction:column;gap:10px;padding:2px 8px 18px;text-decoration:none}
 .brand img{width:168px;height:auto;display:block}
@@ -94,7 +94,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .yr.y2026{background:var(--ok-tint);color:var(--ok);box-shadow:inset 0 0 0 1px rgba(46,125,91,.35)}
 .yr.y2025{background:var(--warn-tint);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(183,121,31,.4)}
 .phead .yr.y2026{background:rgba(108,196,149,.2);color:#9FE0BC;box-shadow:none}.phead .yr.y2025{background:rgba(227,174,85,.22);color:#F2CE8C;box-shadow:none}
-.nav a .yt{margin-left:auto;font:700 10px/1 var(--f-mono);padding:3px 5px;border-radius:4px;background:rgba(227,174,85,.18);color:#E3AE55;flex:0 0 auto}
+.nav a .yt{margin-left:auto;font:700 10.5px/1 var(--f-mono);padding:3px 5px;border-radius:4px;background:rgba(227,174,85,.24);color:#F5CF86;flex:0 0 auto}
 .yrf{display:flex;gap:6px;margin:10px 0 2px}
 .yrf button{flex:1;font:600 12.5px var(--f-body);padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
 .yrf button[aria-pressed="true"]{background:var(--accent-tint);border-color:var(--accent);color:var(--accent-ink)}
@@ -147,6 +147,46 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .canvas.drag{cursor:grabbing;user-select:none}
 .canvas svg{display:block}
 .canvas img{display:block;max-width:none;background:#fff}
+.nav a.all{font-size:12.5px;font-weight:600;color:#F5B36B;padding-left:22px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.crumbs a{color:var(--accent-ink);text-decoration:none;font-weight:600}.crumbs a:hover{text-decoration:underline}
+.crumbs .sep{color:var(--muted)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.modc{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.modc:hover{border-color:var(--accent);transform:translateY(-2px)}
+.modc .top{display:flex;align-items:center;gap:10px}.modc .top h3{font-size:18px;margin:0}
+.modc .sig{font:700 12px/1 var(--f-mono);color:#fff;background:var(--brand-grad);padding:6px 8px;border-radius:6px}
+.modc .num{font:800 30px/1 var(--f-display)}.modc .num small{font:500 13px var(--f-body);color:var(--soft);margin-left:6px}
+.modc .yrs{display:flex;gap:6px;flex-wrap:wrap}
+.modc .areas{font-size:13.5px;color:var(--soft);line-height:1.45}
+.modc .go{font-size:13.5px;font-weight:600;color:var(--accent-ink);margin-top:auto}
+.area-chips{display:flex;flex-wrap:wrap;gap:8px}
+.area-chips a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13.5px;font-weight:600;background:var(--panel);color:inherit}
+.area-chips a:hover{border-color:var(--accent)}
+.area-chips a b{font:700 12px var(--f-mono);color:var(--accent-ink);margin-left:6px}
+.tabhint{margin:-4px 0 2px}
+.print-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font:600 12.5px var(--f-body);cursor:pointer}
+.print-btn:hover{background:rgba(255,255,255,.16)}
+details.sub>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 8px 6px;font:600 11.5px/1.2 var(--f-body);letter-spacing:.8px;text-transform:uppercase;color:var(--soft);border-radius:6px}
+details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary::after{content:'';margin-left:auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.sub[open]>summary::after{transform:rotate(45deg)}
+details.sub>summary .c{font:600 11px var(--f-mono);color:var(--muted);letter-spacing:0}
+details.sub>summary:hover{color:var(--ink)}
+details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
+.printview h2.sec{font-size:20px;margin:26px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+.printview .pflow svg,.printview .pflow img{width:100%;height:auto;display:block;background:#fff}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  .side,.tabs,.zoom,.print-btn,.crumbs,.chips,.dg-bar{display:none!important}
+  .app{display:block}
+  body,main,#view{background:#fff!important;color:#111!important}
+  .phead{background:#242A30!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tbl-wrap{max-height:none!important;overflow:visible!important}
+  th{position:static!important}
+  tr,.rule,.pflow{break-inside:avoid}
+  details.file>*{display:block}
+}
 .mod-h{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line)}
 .mod-h .sig{font:700 13px/1 var(--f-mono);color:#fff;background:var(--brand-grad);padding:6px 9px;border-radius:6px}
 .mod-h h2{font-size:24px}
@@ -212,7 +252,7 @@ details.file .tbl-wrap{border:0;border-radius:0 0 10px 10px}
 details.file .tbl-wrap.fit thead th{border-radius:0}
 .sap{border-left:4px solid var(--steel);background:var(--steel-tint);border-radius:0 12px 12px 0;padding:18px 22px;font-size:16px;line-height:1.6;max-width:80ch}
 .sap code,.mono{font:500 .9em var(--f-mono)}
-.note{font-size:13px;color:var(--soft)}
+.note{font-size:13.5px;color:var(--soft)}
 /* home */
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:1100px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -369,7 +409,7 @@ const RULE_LABEL=[
  [/^Desafio/i,'Desafios e oportunidades'],[/^Oportunidade/i,'Oportunidades'],[/^Partes/i,'Áreas envolvidas'],[/^Pol[ií]tica/i,'Política'],
  [/^Procedimento/i,'Procedimento'],[/^Instru/i,'Instrução de setor'],[/^Sistemas/i,'Sistemas e registros']
 ];
-let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set(),ano:'todos'};
+let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set(),openA:new Set(),ano:'todos'};
 try{ const v=localStorage.getItem('pc-ano'); if(v) state.ano=v; }catch(e){}
 const yrOk=p=>state.ano==='todos'||String(p.ano)===state.ano;
 const yrBadge=p=>`<span class="yr y${p.ano}" title="${p.ano===2025?'Mapeamento de 2025 (anterior ao projeto atual)':'Mapeamento de 2026 (projeto atual)'}">${p.ano}</span>`;
@@ -392,14 +432,16 @@ function navHTML(filter){
   return MODULES.map(m=>{
     const items=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)&&match(p));
     if(!items.length) return '';
-    const open=!!f||items.some(p=>p.id===cur)||state.open.has(m.sigla);
+    const open=!!f||items.some(p=>p.id===cur)||cur.split('/')[0]===modId(m)||state.open.has(m.sigla);
     const multi=m.areas.filter(a=>items.some(p=>p.grupo===a)).length>1;
     const li=p=>`<li><a href="#${p.id}" ${p.pendente?'class="pend" title="Arquivos ainda não estão no site"':''} ${cur===p.id?'aria-current="page"':''}><i class="dot ${compCls(p)}" title="${compTitle(p)}"></i>${esc(p.titulo)}${p.ano===2025?'<span class="yt" title="Mapeamento de 2025">2025</span>':''}</a></li>`;
-    const body=m.areas.map(a=>{const it=items.filter(p=>p.grupo===a); if(!it.length) return ''; return (multi?`<li class="area">${esc(a)}</li>`:'')+it.map(li).join('');}).join('');
-    return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${body}</ul></details>`;
+    const body=m.areas.map(a=>{const it=items.filter(p=>p.grupo===a); if(!it.length) return ''; if(!multi) return it.map(li).join('');
+      const k=m.sigla+'|'+a, op=!!f||it.some(p=>p.id===cur)||state.openA.has(k);
+      return `<li><details class="sub" data-a="${esc(k)}" ${op?'open':''}><summary>${esc(a)}<span class="c">${it.length}</span></summary><ul>${it.map(li).join('')}</ul></details></li>`;}).join('');
+    return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${f?'':`<li><a class="all" href="#${modId(m)}">Ver todos os processos de ${esc(m.nome)} →</a></li>`}${body}</ul></details>`;
   }).join('')||'<div class="nav-empty"><img src="img/lupa.jpg" alt=""><span>Nenhum processo encontrado. Tente outra palavra.</span></div>';
 }
-function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc').forEach(d=>d.addEventListener('toggle',()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); }
+function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); },0); })); document.querySelectorAll('#nav details.sub>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.openA.add(d.dataset.a):state.openA.delete(d.dataset.a); },0); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); }
 
 const PIE_COLORS=['#EE5A24','#F7931E','#F2C14E','#4E8FB8','#2F5D7C','#6BB39B','#9B7BC4','#8C989F'];
 function modPie(){
@@ -408,10 +450,23 @@ function modPie(){
   const slices=rows.map(r=>{const a0=ang, a1=ang+2*Math.PI*r.n/tot; ang=a1;
     const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
     const id='mod-'+r.m.sigla.replace('/','');
-    return `<a href="#${id}" data-jump="${id}" aria-label="${esc(r.m.nome)}: ${r.n} processos"><path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${r.c}" stroke="var(--panel)" stroke-width="2"><title>${esc(r.m.nome)}: ${r.n} (${Math.round(100*r.n/tot)}%)</title></path></a>`;}).join('');
-  const leg=rows.map(r=>{const id='mod-'+r.m.sigla.replace('/','');return `<li><a href="#${id}" data-jump="${id}"><i style="background:${r.c}"></i><span class="nm"><b>${esc(r.m.sigla)}</b>${esc(r.m.nome)}</span><span class="v">${r.n}</span><span class="pc">${Math.round(100*r.n/tot)}%</span></a></li>`;}).join('');
+    return `<a href="#${id}" aria-label="${esc(r.m.nome)}: ${r.n} processos"><path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${r.c}" stroke="var(--panel)" stroke-width="2"><title>${esc(r.m.nome)}: ${r.n} (${Math.round(100*r.n/tot)}%)</title></path></a>`;}).join('');
+  const leg=rows.map(r=>{const id='mod-'+r.m.sigla.replace('/','');return `<li><a href="#${id}"><i style="background:${r.c}"></i><span class="nm"><b>${esc(r.m.sigla)}</b>${esc(r.m.nome)}</span><span class="v">${r.n}</span><span class="pc">${Math.round(100*r.n/tot)}%</span></a></li>`;}).join('');
   return `<section class="pie-wrap" aria-label="Processos por módulo"><svg viewBox="0 0 220 220" role="img" aria-label="Gráfico de pizza: processos por módulo">${slices}</svg>
-  <div class="pie-leg"><h2>Processos por módulo</h2><span class="note">${tot} processos no site · clique numa fatia ou num módulo para ir até ele</span><ul>${leg}</ul></div></section>`;
+  <div class="pie-leg"><h2>Processos por módulo</h2><span class="note">${tot} processos no site · clique numa fatia ou num módulo para abrir</span><ul>${leg}</ul></div></section>`;
+}
+const modId=m=>'mod-'+m.sigla.replace('/','');
+const areaSlug=a=>a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const modOf=p=>MODULES.find(m=>m.sigla===p.modulo);
+function cardHTML(p){ return `<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}<i class="dot ${compCls(p)}" title="${compTitle(p)}" style="margin-left:auto"></i></div><h3>${esc(p.titulo)}</h3></a>`; }
+function modPage(m,area){
+  const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p));
+  const areas=m.areas.filter(a=>mp.some(p=>p.grupo===a));
+  return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>${esc(m.nome)}</span></nav>
+  <div class="mod-h" style="border-top:0;margin-top:0;padding-top:0"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${mp.length} processo${mp.length===1?'':'s'}${state.ano!=='todos'?' de '+state.ano:''}</span></div>
+  ${areas.length>1?`<nav class="area-chips" aria-label="Áreas">${areas.map(a=>`<a href="#${modId(m)}/${areaSlug(a)}">${esc(a)}<b>${mp.filter(p=>p.grupo===a).length}</b></a>`).join('')}</nav>`:''}
+  ${areas.map(a=>{const it=mp.filter(p=>p.grupo===a); const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
+    return `<div class="area-h" id="area-${areaSlug(a)}"><h3>${esc(a)}</h3><span class="note">${it.length} processo${it.length>1?'s':''}${ku.length?' · key user: '+esc(ku.join(', ')):''}</span></div><div class="cards">${it.map(cardHTML).join('')}</div>`;}).join('')||'<div class="panel empty">Nenhum processo neste módulo com o filtro atual.</div>'}`;
 }
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
@@ -425,10 +480,10 @@ function home(){
     <button type="button" class="stat" data-setano="2025"><b>${DATA.filter(p=>p.ano===2025).length}<span class="yr y2025">2025</span></b><span>processos mapeados em 2025 (a revisar)</span><span class="go">${state.ano==='2025'?'Filtro ativo · mostrar todos':'Mostrar só 2025 →'}</span></button>
   </div>
   ${modPie()}
-  ${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
-    return `<div class="mod-h" id="mod-${m.sigla.replace('/','')}"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2></div>`+
-    m.areas.map(a=>{const it=mp.filter(p=>p.grupo===a); if(!it.length) return ''; const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
-      return `<div class="area-h"><h3>${esc(a)}</h3>${ku.length?`<span class="note">Key user: ${esc(ku.join(', '))}</span>`:`<span class="note">${it.length} processo${it.length>1?'s':''}</span>`}</div><div class="cards">${it.map(card).join('')}</div>`;}).join('');}).join('')}
+  <h2 style="margin:6px 0 -4px">Módulos</h2>
+  <div class="mods">${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
+    const n26=mp.filter(p=>p.ano===2026).length, n25=mp.filter(p=>p.ano===2025).length; const ar=m.areas.filter(a=>mp.some(p=>p.grupo===a));
+    return `<a class="modc" href="#${modId(m)}"><div class="top"><span class="sig">${esc(m.sigla)}</span><h3>${esc(m.nome)}</h3></div><div class="num">${mp.length}<small>processo${mp.length===1?'':'s'}</small></div><div class="yrs">${n26?`<span class="yr y2026">2026 · ${n26}</span>`:''}${n25?`<span class="yr y2025">2025 · ${n25}</span>`:''}</div><div class="areas">${esc(ar.join(' · '))}</div><span class="go">Ver processos →</span></a>`;}).join('')}</div>
   <img class="capa" src="img/capa.jpg" alt="Cinpal – Confiança em avançar" width="1006" height="260" loading="lazy">
   <p class="note">O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). Os de 2025 estão em amarelo porque podem precisar de revisão. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.</p>`;
 }
@@ -502,7 +557,7 @@ function mountFlow(p){
   const imgs=p.imagens||[]; let r, el;
   if(p.diagramas.length){ const i=Math.min(state.diag[p.id]||0,p.diagramas.length-1); r=drawDiagram(p.diagramas[i]); c.innerHTML=r.svg; el=c.querySelector('svg'); r.key=p.id+':'+i; }
   else { const i=Math.min(state.diag[p.id]||0,imgs.length-1), im=imgs[i]; r={W:im.w,H:im.h,key:p.id+':img'+i}; c.innerHTML=`<img src="${im.src}" alt="Fluxo do processo ${esc(p.titulo)}" width="${im.w}" height="${im.h}" draggable="false">`; el=c.querySelector('img'); }
-  const fit=()=>Math.min(1.2,Math.max(p.diagramas.length?0.6:0.3,(c.clientWidth-2)/r.W));
+  const fit=()=>Math.min(1.2,Math.max(p.diagramas.length?0.8:0.3,(c.clientWidth-2)/r.W));
   const key=r.key; if(state.zoom[key]==null) state.zoom[key]=fit();
   const apply=()=>{ const z=state.zoom[key]; el.setAttribute('width',Math.round(r.W*z)); el.setAttribute('height',Math.round(r.H*z)); };
   apply();
@@ -554,27 +609,53 @@ function sapTab(p){
   const txt=esc(p.sap).replace(/\b([A-Z]{2,4}\d{2,3}[A-Z]?)\b/g,'<code>$1</code>');
   return `<div class="stack"><div class="sap">${txt}</div><p class="note">${isQMPM(p)?'Recomendação do Head do módulo pelo padrão SAP (best practices). É ponto de partida para o workshop de fit-to-standard e pode mudar no Explore.':'Sugestão inicial pelo padrão SAP (best practices), a validar pelo Head de '+esc(p.modulo)+' e pela consultoria no Explore.'}</p></div>`;
 }
+const TAB_HINT={fluxo:'Fluxo: o passo a passo do processo como é feito hoje, com quem faz cada etapa (cada faixa é uma pessoa ou área).',
+ regras:'Regras: o que o processo é, onde as informações ficam hoje e as regras de negócio (prazos, alçadas, critérios, desafios).',
+ raci:'RACI: quem executa (R), quem aprova (A), quem é consultado (C) e quem só é informado (I) em cada etapa.',
+ sipoc:'SIPOC: quem fornece (S) o que entra (I), o processo (P), o que sai (O) e quem recebe (C).',
+ dados:'Dados: as planilhas, sistemas e campos que a área usa hoje. É a base para saber o que vai precisar ser cadastrado ou migrado para o SAP.',
+ sap:'No SAP: como o padrão do SAP (best practice) costuma resolver este processo.'};
 const TABS=[['fluxo','Fluxo',p=>nFlows(p)],['regras','Regras',p=>Object.keys(p.regras).length],['raci','RACI',p=>p.raci.length],['sipoc','SIPOC',p=>p.sipoc.length],['dados','Dados',p=>p.tabelas.length],['sap','No SAP',()=>null]];
 function proc(p){
   const tab=state.tab[p.id]||(nFlows(p)?'fluxo':'regras');
   const body={fluxo:flowTab,regras:rulesTab,raci:raciTab,sipoc:sipocTab,dados:dataTab,sap:sapTab}[tab](p);
-  return `<section class="phead"><p class="eyebrow">${esc(p.modulo)}${p.grupo!==p.modulo?' · '+esc(p.grupo):''}${p.keyuser?' · key user '+esc(p.keyuser):''}</p><h1>${esc(p.titulo)}</h1>
-  <div class="meta">${yrBadge(p)}${p.diagramas.length?`<span class="pill steel">${p.diagramas.length} fluxo${p.diagramas.length>1?'s':''} no Bizagi</span>`:((p.imagens||[]).length?`<span class="pill steel">Fluxo em imagem</span>`:'')}</div>
+  const m=modOf(p);
+  return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><a href="#${modId(m)}">${esc(m.nome)}</a>${m.areas.length>1?`<span class="sep">›</span><a href="#${modId(m)}/${areaSlug(p.grupo)}">${esc(p.grupo)}</a>`:''}<span class="sep">›</span><span>${esc(p.titulo)}</span></nav>
+  <section class="phead"><p class="eyebrow">${esc(p.modulo)}${p.grupo!==p.modulo?' · '+esc(p.grupo):''}${p.keyuser?' · key user '+esc(p.keyuser):''}</p><h1>${esc(p.titulo)}</h1>
+  <div class="meta">${yrBadge(p)}<button type="button" class="print-btn" id="printBtn" title="Abre a impressão com todas as abas; escolha “Salvar como PDF” para gerar o arquivo">Imprimir / PDF</button>${p.diagramas.length?`<span class="pill steel">${p.diagramas.length} fluxo${p.diagramas.length>1?'s':''} no Bizagi</span>`:((p.imagens||[]).length?`<span class="pill steel">Fluxo em imagem</span>`:'')}</div>
   ${p.conceito?`<p class="lede">${esc(p.conceito)}</p>`:''}</section>
   ${ALERTS[p.id]?`<div class="alert"><b>Atenção</b><span>${esc(ALERTS[p.id])}</span></div>`:''}
   ${(p.avisos||[]).map(a=>`<div class="alert"><b>Atenção</b><span>${esc(a)}</span></div>`).join('')}
   ${p.gemeo?`<p class="note">${p.ano===2025?'Versão atual (2026)':'Versão anterior (2025)'}: <a href="#${p.gemeo}">${esc((DATA.find(x=>x.id===p.gemeo)||{}).titulo||'abrir')}</a></p>`:''}
   <div class="tabs" role="tablist">${TABS.map(([k,l,c])=>{const n=c(p);return `<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}${n!=null?`<span class="n">${n}</span>`:''}</button>`;}).join('')}</div>
+  <p class="note tabhint">${TAB_HINT[tab]}</p>
   <div role="tabpanel">${body}</div>`;
 }
+function printView(p){
+  const flows=p.diagramas.length?p.diagramas.map(d=>{const r=drawDiagram(d); return `<h3>${esc(d.nome)}</h3><div class="pflow">${r.svg.replace(/<svg /,'<svg viewBox="0 0 '+r.W+' '+r.H+'" ')}</div>`;}).join('')
+    :(p.imagens||[]).map(im=>`<div class="pflow"><img src="${im.src}" alt=""></div>`).join('')||'<p class="note">Sem fluxo.</p>';
+  const sec=(t,h)=>`<h2 class="sec">${t}</h2>${h}`;
+  return `<section class="phead"><p class="eyebrow">${esc(p.modulo)} · ${esc(p.grupo)} · mapeamento ${p.ano}</p><h1>${esc(p.titulo)}</h1>${p.conceito?`<p class="lede">${esc(p.conceito)}</p>`:''}</section>
+  <div class="printview">${sec('Fluxo',flows)}${sec('Regras de negócio',rulesTab(p))}${sec('RACI',raciTab(p))}${sec('SIPOC',sipocTab(p))}${sec('Dados',dataTab(p).replace(/<details class="file"/g,'<details class="file" open'))}${sec('No SAP',sapTab(p))}</div>`;
+}
+function doPrint(p){
+  $('#view').innerHTML=printView(p);
+  document.querySelectorAll('#view details').forEach(d=>d.open=true);
+  const back=()=>{ window.removeEventListener('afterprint',back); route(); };
+  window.addEventListener('afterprint',back);
+  setTimeout(()=>window.print(),300);
+}
 function route(){
-  const id=location.hash.slice(1); const p=DATA.find(x=>x.id===id);
-  $('#view').innerHTML=p?proc(p):home();
+  const id=decodeURIComponent(location.hash.slice(1)); const p=DATA.find(x=>x.id===id);
+  const mm=!p&&id.startsWith('mod-')?MODULES.find(m=>modId(m)===id.split('/')[0]):null;
+  $('#view').innerHTML=p?proc(p):(mm?modPage(mm):home());
+  if(mm&&id.includes('/')){ const t=document.getElementById('area-'+id.split('/')[1]); if(t) setTimeout(()=>t.scrollIntoView({block:'start'}),0); }
   renderNav();
   if(p){
     document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab[p.id]=b.dataset.tab; try{localStorage.setItem('tab',b.dataset.tab)}catch(e){} rerender(p);});
     document.querySelectorAll('[data-diag]').forEach(b=>b.onclick=()=>{state.diag[p.id]=+b.dataset.diag; rerender(p);});
     mountFlow(p); fitTables();
+    const pb=$('#printBtn'); if(pb) pb.onclick=()=>doPrint(p);
   }
   document.querySelectorAll('[data-setano]').forEach(b=>b.onclick=()=>setAno(state.ano===b.dataset.setano?'todos':b.dataset.setano));
   document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});});
