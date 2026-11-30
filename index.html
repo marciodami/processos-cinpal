@@ -695,6 +695,9 @@ async function baixarExcel(p,btn){
     else ws.getCell(5,1).value='Nenhum dado levantado neste mapeamento.';
     const buf=await wb.xlsx.writeBuffer();
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const fname=`${p.titulo.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w .()&+-]+/g,'-')} (${p.ano}).xlsx`;
+    const dl=(window.claude&&typeof window.claude.use==='function')?await window.claude.use('downloads').catch(()=>null):null;
+    if(dl){ try{ await dl.save({filename:fname,data:blob}); btn.textContent='Baixado ✓'; }catch(e){ btn.textContent=e&&e.code==='declined'?txt:'Não foi possível baixar aqui'; } setTimeout(()=>btn.textContent=txt,2500); return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${p.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .()&+-]+/g,'-')} (${p.ano}).xlsx`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},60000);
     btn.textContent='Baixado ✓'; setTimeout(()=>btn.textContent=txt,2500);
   }catch(e){ console.error(e); btn.textContent='Erro – tente de novo'; setTimeout(()=>btn.textContent=txt,3000); }
