@@ -67,7 +67,7 @@ button{font:inherit;color:inherit}
 .nav a:hover{background:var(--bg)}
 .nav a[aria-current="page"]{background:var(--accent-tint);color:var(--accent-ink);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ok)}
-.dot.warn{background:var(--warn)} .dot.muted{background:var(--muted)}
+.dot.warn{background:var(--warn)} .dot.muted{background:var(--muted)} .dot.steel{background:var(--steel)}
 .nav a.pend{opacity:.62;font-style:italic}
 .card.pend{border-style:dashed;background:transparent}
 .card.pend h3{color:var(--soft)}
@@ -90,6 +90,17 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .lede{font-size:16.5px;color:var(--soft);max-width:68ch;margin:0}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--muted-tint);color:var(--soft)}
+.yr{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font:700 11.5px/1.2 var(--f-mono);letter-spacing:.3px}
+.yr.y2026{background:var(--accent-tint);color:var(--accent-ink);box-shadow:inset 0 0 0 1px rgba(238,90,36,.35)}
+.yr.y2025{background:var(--steel-tint);color:var(--steel);box-shadow:inset 0 0 0 1px rgba(90,120,150,.3)}
+.phead .yr.y2026{background:rgba(247,147,30,.22);color:#FFD2A8;box-shadow:none}.phead .yr.y2025{background:rgba(143,180,204,.2);color:#C9DEEC;box-shadow:none}
+.nav a .yt{margin-left:auto;font:700 10px/1 var(--f-mono);padding:3px 5px;border-radius:4px;background:rgba(143,180,204,.18);color:#B9D3E4;flex:0 0 auto}
+.yrf{display:flex;gap:6px;margin:10px 0 2px}
+.yrf button{flex:1;font:600 12.5px var(--f-body);padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
+.yrf button[aria-pressed="true"]{background:var(--accent-tint);border-color:var(--accent);color:var(--accent-ink)}
+.yr-legend{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
+.yr-legend span{display:inline-flex;align-items:center;gap:8px}
+.card.y2025{background:color-mix(in srgb,var(--panel) 88%,var(--steel-tint))}
 .pill.ok{background:var(--ok-tint);color:var(--ok)} .pill.warn{background:var(--warn-tint);color:var(--warn)} .pill.steel{background:var(--steel-tint);color:var(--steel)}
 .alert{display:flex;gap:12px;align-items:flex-start;background:var(--warn-tint);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:10px;padding:12px 14px;font-size:14.5px}
 .alert b{color:var(--warn)}
@@ -295,6 +306,7 @@ a.stat:hover .go{text-decoration:underline}
     </div>
     <div class="navs">
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
+      <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
       <div id="nav"></div>
       <div class="profile-wrap" id="profileWrap" hidden>
@@ -315,7 +327,7 @@ a.stat:hover .go{text-decoration:underline}
 </div>
 
 <script>
-const MODULES=[{"sigla": "QM", "nome": "Qualidade", "areas": ["Qualidade", "Laboratório (TTU)", "Lean e Performance"]}, {"sigla": "PM", "nome": "Manutenção", "areas": ["Manutenção"]}, {"sigla": "PP", "nome": "Produção", "areas": ["Engenharia de Produto", "Engenharia de Usinagem", "Engenharia de Forjaria", "Fundição", "Tratamento Térmico"]}, {"sigla": "MM", "nome": "Compras", "areas": ["Compras"]}, {"sigla": "SD", "nome": "Vendas", "areas": ["Vendas Reposição"]}, {"sigla": "FI/CO", "nome": "Finanças e Controladoria", "curto": "Finanças", "areas": ["Controladoria", "Contabilidade", "FP&A", "Tesouraria", "Supply Chain"]}, {"sigla": "GRC", "nome": "Riscos e Compliance", "curto": "Compliance", "areas": ["Controles Internos", "Projetos"]}, {"sigla": "TI", "nome": "Tecnologia da Informação", "curto": "Tecnologia", "areas": ["TI"]}];
+const MODULES=[{"sigla": "QM", "nome": "Qualidade", "areas": ["Qualidade", "Laboratório (TTU)", "Lean e Performance"]}, {"sigla": "PM", "nome": "Manutenção", "areas": ["Manutenção"]}, {"sigla": "PP", "nome": "Produção", "areas": ["Engenharia de Produto", "Engenharia de Usinagem", "Engenharia de Forjaria", "Fundição", "Tratamento Térmico"]}, {"sigla": "MM", "nome": "Compras", "areas": ["Compras"]}, {"sigla": "SD", "nome": "Vendas", "areas": ["Vendas Reposição"]}, {"sigla": "FI/CO", "nome": "Finanças e Controladoria", "curto": "Finanças", "areas": ["Controladoria", "Contabilidade", "Custos", "Fiscal", "FP&A", "Tesouraria", "Supply Chain"]}, {"sigla": "GRC", "nome": "Riscos e Compliance", "curto": "Compliance", "areas": ["Controles Internos", "Projetos"]}, {"sigla": "TI", "nome": "Tecnologia da Informação", "curto": "Tecnologia", "areas": ["TI"]}];
 MODULES.sort((a,b)=>(a.curto||a.nome).localeCompare(b.curto||b.nome,'pt'));
 MODULES.forEach(m=>m.areas.sort((a,b)=>a.localeCompare(b,'pt')));
 const ANDAMENTO={"total": 100, "Concluído": 100};
@@ -354,10 +366,14 @@ const RULE_LABEL=[
  [/^Desafio/i,'Desafios e oportunidades'],[/^Oportunidade/i,'Oportunidades'],[/^Partes/i,'Áreas envolvidas'],[/^Pol[ií]tica/i,'Política'],
  [/^Procedimento/i,'Procedimento'],[/^Instru/i,'Instrução de setor'],[/^Sistemas/i,'Sistemas e registros']
 ];
-let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set()};
+let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set(),ano:'todos'};
+try{ const v=localStorage.getItem('pc-ano'); if(v) state.ano=v; }catch(e){}
+const yrOk=p=>state.ano==='todos'||String(p.ano)===state.ano;
+const yrBadge=p=>`<span class="yr y${p.ano}" title="${p.ano===2025?'Mapeamento de 2025 (anterior ao projeto atual)':'Mapeamento de 2026 (projeto atual)'}">${p.ano}</span>`;
+function setAno(v){ state.ano=v; try{localStorage.setItem('pc-ano',v);}catch(e){} route(); }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const statusCls=s=>s==='Concluído'?'ok':(s==='Em andamento'?'warn':'muted');
+const statusCls=s=>s==='Concluído'?'ok':(s==='Em andamento'?'warn':(s==='Mapeado em 2025'?'steel':'muted'));
 const nFlows=p=>p.diagramas.length||(p.imagens||[]).length;
 const isQMPM=p=>p.modulo==='QM'||p.modulo==='PM';
 const lines=v=>String(v||'').split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,'').trim()).filter(Boolean);
@@ -367,20 +383,20 @@ function navHTML(filter){
   const cur=location.hash.slice(1);
   const match=p=>!f||JSON.stringify([p.titulo,p.grupo,p.modulo,p.conceito,p.keyuser,p.head,p.status,p.atores,p.raci.map(r=>r.etapa),p.tabelas.map(t=>t[2]),(p.andamento||[]).map(l=>l.nome),(p.dentro||[]).map(l=>l.nome)]).toLowerCase().includes(f);
   return MODULES.map(m=>{
-    const items=DATA.filter(p=>p.modulo===m.sigla&&match(p));
+    const items=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)&&match(p));
     if(!items.length) return '';
     const open=!!f||items.some(p=>p.id===cur)||state.open.has(m.sigla);
     const multi=m.areas.filter(a=>items.some(p=>p.grupo===a)).length>1;
-    const li=p=>`<li><a href="#${p.id}" ${p.pendente?'class="pend" title="Arquivos ainda não estão no site"':''} ${cur===p.id?'aria-current="page"':''}><i class="dot ${statusCls(p.status)==='ok'?'':statusCls(p.status)}"></i>${esc(p.titulo)}</a></li>`;
+    const li=p=>`<li><a href="#${p.id}" ${p.pendente?'class="pend" title="Arquivos ainda não estão no site"':''} ${cur===p.id?'aria-current="page"':''}><i class="dot ${statusCls(p.status)==='ok'?'':statusCls(p.status)}"></i>${esc(p.titulo)}${p.ano===2025?'<span class="yt" title="Mapeamento de 2025">2025</span>':''}</a></li>`;
     const body=m.areas.map(a=>{const it=items.filter(p=>p.grupo===a); if(!it.length) return ''; return (multi?`<li class="area">${esc(a)}</li>`:'')+it.map(li).join('');}).join('');
     return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${body}</ul></details>`;
   }).join('')||'<div class="nav-empty"><img src="img/lupa.jpg" alt=""><span>Nenhum processo encontrado. Tente outra palavra.</span></div>';
 }
-function renderNav(){ $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc').forEach(d=>d.addEventListener('toggle',()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); }
+function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc').forEach(d=>d.addEventListener('toggle',()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); }
 
 const PIE_COLORS=['#EE5A24','#F7931E','#F2C14E','#4E8FB8','#2F5D7C','#6BB39B','#9B7BC4','#8C989F'];
 function modPie(){
-  const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla).length,c:PIE_COLORS[k%PIE_COLORS.length]})).filter(r=>r.n);
+  const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)).length,c:PIE_COLORS[k%PIE_COLORS.length]})).filter(r=>r.n);
   const tot=rows.reduce((a,r)=>a+r.n,0); let ang=-Math.PI/2; const R=104,C=110;
   const slices=rows.map(r=>{const a0=ang, a1=ang+2*Math.PI*r.n/tot; ang=a1;
     const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
@@ -392,7 +408,7 @@ function modPie(){
 }
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
-  const card=p=>`<a class="card${p.pendente?' pend':''}" href="#${p.id}"><div class="meta"><span class="pill ${statusCls(p.status)}">${esc(p.status)}</span></div><h3>${esc(p.titulo)}</h3></a>`;
+  const card=p=>`<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}<span class="pill ${statusCls(p.status)}">${esc(p.status)}</span></div><h3>${esc(p.titulo)}</h3></a>`;
   return `<section class="hero"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section>
   <div class="stats">
@@ -403,12 +419,13 @@ function home(){
   </div>
   ${modPie()}
   <div class="tip"><img src="img/lupa.jpg" alt="" width="300" height="353"><div><b>Procure qualquer processo</b><p>A busca do menu encontra pelo nome do processo, pela área, por quem participa ou por um campo de dados, como “OM”, “rebate” ou “centro de custo”.</p></div></div>
-  ${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla); if(!mp.length) return '';
+  <div class="yr-legend"><b>Ano do mapeamento:</b><span><span class="yr y2026">2026</span> mapeamento atual do projeto (${DATA.filter(p=>p.ano===2026).length})</span><span><span class="yr y2025">2025</span> mapeamento anterior, só como referência (${DATA.filter(p=>p.ano===2025).length})</span><span class="note">Use o filtro Todos · 2026 · 2025 no menu.</span></div>
+  ${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
     return `<div class="mod-h" id="mod-${m.sigla.replace('/','')}"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2></div>`+
     m.areas.map(a=>{const it=mp.filter(p=>p.grupo===a); if(!it.length) return ''; const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
       return `<div class="area-h"><h3>${esc(a)}</h3>${ku.length?`<span class="note">Key user: ${esc(ku.join(', '))}</span>`:`<span class="note">${it.length} processo${it.length>1?'s':''}</span>`}</div><div class="cards">${it.map(card).join('')}</div>`;}).join('');}).join('')}
   <img class="capa" src="img/capa.jpg" alt="Cinpal – Confiança em avançar" width="1006" height="260" loading="lazy">
-  <p class="note">Status, nomes, áreas, Heads e key users: planilha oficial “Andamento do Mapeamento de Processos Críticos 2026” (aba MAPEAMENTO), sem os itens que a governança mandou eliminar. Conteúdo: pacotes de mapeamento AS-IS de cada área (Bizagi e Excel), nov/2026. Itens em itálico no menu ainda não têm os arquivos no site; “Fora da lista” são mapeamentos que vieram nas pastas mas não estão no andamento. Em QM e PM, a recomendação SAP é do Head do módulo; nos demais módulos é uma sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo. Tudo será confirmado no Explore.</p>`;
+  <p class="note">Status, nomes, áreas, Heads e key users: planilha oficial “Andamento do Mapeamento de Processos Críticos 2026” (aba MAPEAMENTO), sem os itens que a governança mandou eliminar. Conteúdo: pacotes de mapeamento AS-IS de cada área (Bizagi e Excel) — os de 2026 são do projeto atual; os de 2025 vêm dos mapeamentos anteriores (versão AS-IS 2.0 quando havia) e servem só de referência. Itens em itálico no menu ainda não têm os arquivos no site; “Fora da lista” são mapeamentos que vieram nas pastas mas não estão no andamento. Em QM e PM, a recomendação SAP é do Head do módulo; nos demais módulos é uma sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo. Tudo será confirmado no Explore.</p>`;
 }
 
 /* ---------- diagram ---------- */
@@ -553,10 +570,11 @@ function proc(p){
   const tab=state.tab[p.id]||(nFlows(p)?'fluxo':'regras');
   const body={fluxo:flowTab,regras:rulesTab,raci:raciTab,sipoc:sipocTab,dados:dataTab,sap:sapTab}[tab](p);
   return `<section class="phead"><p class="eyebrow">${esc(p.modulo)}${p.grupo!==p.modulo?' · '+esc(p.grupo):''}${p.keyuser?' · key user '+esc(p.keyuser):''}</p><h1>${esc(p.titulo)}</h1>
-  <div class="meta"><span class="pill ${statusCls(p.status)}">${esc(p.status)}</span>${p.diagramas.length?`<span class="pill steel">${p.diagramas.length} fluxo${p.diagramas.length>1?'s':''} no Bizagi</span>`:((p.imagens||[]).length?`<span class="pill steel">Fluxo em imagem</span>`:'')}</div>
+  <div class="meta">${yrBadge(p)}<span class="pill ${statusCls(p.status)}">${esc(p.status)}</span>${p.diagramas.length?`<span class="pill steel">${p.diagramas.length} fluxo${p.diagramas.length>1?'s':''} no Bizagi</span>`:((p.imagens||[]).length?`<span class="pill steel">Fluxo em imagem</span>`:'')}</div>
   ${p.conceito?`<p class="lede">${esc(p.conceito)}</p>`:''}</section>
   ${ALERTS[p.id]?`<div class="alert"><b>Atenção</b><span>${esc(ALERTS[p.id])}</span></div>`:''}
   ${(p.avisos||[]).map(a=>`<div class="alert"><b>Atenção</b><span>${esc(a)}</span></div>`).join('')}
+  ${p.gemeo?`<p class="note">${p.ano===2025?'Versão atual (2026)':'Versão anterior (2025)'}: <a href="#${p.gemeo}">${esc((DATA.find(x=>x.id===p.gemeo)||{}).titulo||'abrir')}</a></p>`:''}
   <div class="tabs" role="tablist">${TABS.map(([k,l,c])=>{const n=c(p);return `<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}${n!=null?`<span class="n">${n}</span>`:''}</button>`;}).join('')}</div>
   <div role="tabpanel">${body}</div>`;
 }
