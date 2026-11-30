@@ -390,9 +390,7 @@ function modPie(){
 }
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
-  const card=p=>p.pendente
-    ?`<a class="card pend" href="#${p.id}"><div class="meta"><span class="pill ${statusCls(p.status)}">${esc(p.status)}</span></div><h3>${esc(p.titulo)}</h3><p>${p.status==='Concluído'?'Concluído no andamento. Os arquivos (Bizagi e Excel) ainda não estão no site.':'Mapeamento '+esc(p.status.toLowerCase())+'.'}</p><div class="foot"><span>${p.keyuser?'Key user: '+esc(p.keyuser):'Sem arquivos no site'}</span></div></a>`
-    :`<a class="card" href="#${p.id}"><div class="meta"><span class="pill ${statusCls(p.status)}">${esc(p.status)}</span></div><h3>${esc(p.titulo)}</h3><p>${esc(p.conceito||'Conceito não preenchido no mapeamento.')}</p><div class="foot"><span>${nFlows(p)} fluxo${nFlows(p)===1?'':'s'}</span><span>${p.raci.length} etapas</span><span>${p.tabelas.length} campos</span></div></a>`;
+  const card=p=>`<a class="card${p.pendente?' pend':''}" href="#${p.id}"><div class="meta"><span class="pill ${statusCls(p.status)}">${esc(p.status)}</span></div><h3>${esc(p.titulo)}</h3></a>`;
   return `<section class="hero"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section>
   <div class="stats">
