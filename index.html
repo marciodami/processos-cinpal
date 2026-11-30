@@ -141,6 +141,20 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .mod-h h2{font-size:24px}
 .area-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 -2px}
 .area-h h3{font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
+.pie-wrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pie-wrap h2{font-size:18px;margin:0 0 4px}
+.pie-wrap svg{flex:0 0 auto;width:220px;height:220px}
+.pie-wrap svg a path{transition:transform .15s,opacity .15s;transform-origin:110px 110px;cursor:pointer}
+.pie-wrap svg a:hover path,.pie-wrap svg a:focus path{transform:scale(1.04)}
+.pie-wrap svg:hover a path{opacity:.75}.pie-wrap svg a:hover path{opacity:1}
+.pie-leg{flex:1;min-width:240px}
+.pie-leg ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px}
+.pie-leg a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;text-decoration:none;color:inherit;font-size:14px}
+.pie-leg a:hover{background:var(--accent-tint)}
+.pie-leg i{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.pie-leg .nm{flex:1;min-width:0}.pie-leg .nm b{font:700 11.5px var(--f-mono);color:var(--soft);margin-right:6px}
+.pie-leg .v{font-weight:700;font-variant-numeric:tabular-nums}.pie-leg .pc{color:var(--soft);font-size:12.5px;width:38px;text-align:right}
+@media (max-width:560px){.pie-wrap{justify-content:center}.pie-wrap svg{width:190px;height:190px}}
 .mod-nav{display:flex;flex-wrap:wrap;gap:8px}
 .mod-nav a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px;font-weight:600;background:var(--panel)}
 .mod-nav a:hover{border-color:var(--accent)}
@@ -362,6 +376,18 @@ function navHTML(filter){
 }
 function renderNav(){ $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc').forEach(d=>d.addEventListener('toggle',()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); }
 
+const PIE_COLORS=['#EE5A24','#F7931E','#F2C14E','#4E8FB8','#2F5D7C','#6BB39B','#9B7BC4','#8C989F'];
+function modPie(){
+  const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla).length,c:PIE_COLORS[k%PIE_COLORS.length]})).filter(r=>r.n);
+  const tot=rows.reduce((a,r)=>a+r.n,0); let ang=-Math.PI/2; const R=104,C=110;
+  const slices=rows.map(r=>{const a0=ang, a1=ang+2*Math.PI*r.n/tot; ang=a1;
+    const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
+    const id='mod-'+r.m.sigla.replace('/','');
+    return `<a href="#${id}" data-jump="${id}" aria-label="${esc(r.m.nome)}: ${r.n} processos"><path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${r.c}" stroke="var(--panel)" stroke-width="2"><title>${esc(r.m.nome)}: ${r.n} (${Math.round(100*r.n/tot)}%)</title></path></a>`;}).join('');
+  const leg=rows.map(r=>{const id='mod-'+r.m.sigla.replace('/','');return `<li><a href="#${id}" data-jump="${id}"><i style="background:${r.c}"></i><span class="nm"><b>${esc(r.m.sigla)}</b>${esc(r.m.nome)}</span><span class="v">${r.n}</span><span class="pc">${Math.round(100*r.n/tot)}%</span></a></li>`;}).join('');
+  return `<section class="pie-wrap" aria-label="Processos por módulo"><svg viewBox="0 0 220 220" role="img" aria-label="Gráfico de pizza: processos por módulo">${slices}</svg>
+  <div class="pie-leg"><h2>Processos por módulo</h2><span class="note">${tot} processos no site · clique numa fatia ou num módulo para ir até ele</span><ul>${leg}</ul></div></section>`;
+}
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
   const card=p=>p.pendente
@@ -375,7 +401,7 @@ function home(){
     <a class="stat" href="#status-nao-iniciado" aria-label="Ver os processos não iniciados"><b>${ANDAMENTO['Não iniciado']||0}</b><span>não iniciados</span><span class="go">Ver lista →</span></a>
     <div class="stat"><b>${flows}</b><span>fluxos desenhados no site</span></div>
   </div>
-  <nav class="mod-nav" aria-label="Módulos">${MODULES.map(m=>{const n=DATA.filter(p=>p.modulo===m.sigla).length; return n?`<a href="#mod-${m.sigla.replace('/','')}" data-jump="mod-${m.sigla.replace('/','')}"><b>${esc(m.sigla)}</b>${esc(m.nome)} <span class="note">${n}</span></a>`:'';}).join('')}</nav>
+  ${modPie()}
   <div class="tip"><img src="img/lupa.jpg" alt="" width="300" height="353"><div><b>Procure qualquer processo</b><p>A busca do menu encontra pelo nome do processo, pela área, por quem participa ou por um campo de dados, como “OM”, “rebate” ou “centro de custo”.</p></div></div>
   ${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla); if(!mp.length) return '';
     return `<div class="mod-h" id="mod-${m.sigla.replace('/','')}"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2></div>`+
