@@ -422,8 +422,6 @@ function home(){
     <button type="button" class="stat" data-setano="2025"><b>${DATA.filter(p=>p.ano===2025).length}<span class="yr y2025">2025</span></b><span>processos mapeados em 2025 (a revisar)</span><span class="go">${state.ano==='2025'?'Filtro ativo · mostrar todos':'Mostrar só 2025 →'}</span></button>
   </div>
   ${modPie()}
-  <div class="tip"><img src="img/lupa.jpg" alt="" width="300" height="353"><div><b>Procure qualquer processo</b><p>A busca do menu encontra pelo nome do processo, pela área, por quem participa ou por um campo de dados, como “OM”, “rebate” ou “centro de custo”.</p></div></div>
-  <div class="yr-legend"><b>Ano do mapeamento:</b><span><span class="yr y2026">2026</span> mapeamento atual do projeto (${DATA.filter(p=>p.ano===2026).length})</span><span><span class="yr y2025">2025</span> mapeamento anterior, a revisar (${DATA.filter(p=>p.ano===2025).length})</span><span class="note">Use o filtro Todos · 2026 · 2025 no menu.</span></div>
   ${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
     return `<div class="mod-h" id="mod-${m.sigla.replace('/','')}"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2></div>`+
     m.areas.map(a=>{const it=mp.filter(p=>p.grupo===a); if(!it.length) return ''; const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
