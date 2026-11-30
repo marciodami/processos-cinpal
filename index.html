@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Processos Cinpal</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/marca/simbolo-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/marca/simbolo-512.png">
+<link rel="apple-touch-icon" href="img/marca/simbolo-180.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -108,6 +111,8 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .hero{position:relative;border-radius:18px;overflow:hidden;color:#fff;background:#E8582A url(img/hero.jpg) right top/cover no-repeat;padding:44px 40px 40px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
 .hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,33,38,.42) 0%,rgba(28,33,38,.14) 55%,rgba(28,33,38,0) 80%);pointer-events:none}
 .hero>*{position:relative;max-width:640px}
+.hero>.hero-logo{position:absolute;top:30px;right:34px;width:210px;height:auto;max-width:none}
+@media (max-width:860px){section.hero.hero{padding-top:78px}.hero>.hero-logo{top:24px;left:24px;right:auto;width:140px}}
 .hero .eyebrow{color:#fff;opacity:.92;display:flex;align-items:center;gap:10px}
 .hero .eyebrow::before{content:'';width:22px;height:3px;background:#1E252C;border-radius:2px}
 .hero h1{font-size:clamp(34px,5vw,56px);color:#fff;margin:0;letter-spacing:-1px}
@@ -361,7 +366,7 @@ a.stat:hover .go{text-decoration:underline}
 <div class="app">
   <aside class="side" id="side">
     <div class="topline">
-      <a class="brand" href="#inicio" aria-label="Processos Cinpal, início"><img src="img/logo.png" alt="Cinpal – Confiança em avançar" width="361" height="105"><span>Processos · AS-IS</span></a>
+      <a class="brand" href="#inicio" aria-label="Processos Cinpal, início"><img src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="Cinpal – Confiança em avançar" width="400" height="117"><span>Processos · AS-IS</span></a>
       <div class="top-actions">
         <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="side">Processos</button>
       </div>
@@ -489,7 +494,7 @@ function modPage(m,area){
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
   const card=p=>`<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}</div><h3>${esc(p.titulo)}</h3></a>`;
-  return `<section class="hero"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
+  return `<section class="hero"><img class="hero-logo" src="img/marca/cinpal-branco-400.png" srcset="img/marca/cinpal-branco-400.png 1x, img/marca/cinpal-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section>
   <div class="stats">
     <div class="stat"><b>${DATA.length}</b><span>processos AS-IS no site</span></div>
@@ -708,6 +713,8 @@ async function baixarExcel(p,btn){
     const fit=(ws,widths)=>widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
     // Resumo
     let ws=wb.addWorksheet('Resumo'); title(ws,'Resumo do processo',2); fit(ws,[26,100]);
+    try{ const lb=await (await fetch('img/marca/cinpal-laranja-branco-400.png')).blob(); const b64=await new Promise(ok=>{const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.readAsDataURL(lb);});
+      ws.addImage(wb.addImage({base64:b64,extension:'png'}),{tl:{col:1.83,row:0.1},ext:{width:110,height:32}}); ws.getRow(1).height=30; }catch(e){}
     const lab=k=>{for(const [re,l] of RULE_LABEL) if(re.test(k.trim())) return l; return k.replace(/\s+/g,' ');};
     const res=[['Processo',p.titulo],['Módulo SAP',(modOf(p)||{}).nome?`${p.modulo} – ${modOf(p).nome}`:p.modulo],['Área',p.grupo],['Key user',p.keyuser],['Head responsável',p.head],['Ano do mapeamento',String(p.ano)],['Conceito',p.conceito],['Subprocessos',p.sub],['Onde fica hoje',lines(p.armazenamento).join(' · ')],['Falta no mapeamento',faltando(p).join(', ')||'Nada'],['No SAP (sugestão padrão)',p.sap]].filter(x=>x[1]);
     head(ws,4,['Item','Descrição']); res.forEach((x,i)=>{ body(ws,5+i,x); ws.getCell(5+i,1).font={bold:true}; });
