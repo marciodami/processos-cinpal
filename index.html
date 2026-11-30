@@ -108,6 +108,15 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .alert{display:flex;gap:12px;align-items:flex-start;background:var(--warn-tint);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:10px;padding:12px 14px;font-size:14.5px}
 .alert b{color:var(--warn)}
 /* marca */
+.golive{position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(120% 140% at 100% 0%,rgba(247,147,30,.28),transparent 55%),#1C2227;color:#fff;padding:26px 32px 22px;text-align:center;border:1px solid rgba(255,255,255,.06)}
+.gl-k{margin:0;font:700 12.5px/1.3 var(--f-body);letter-spacing:2px;text-transform:uppercase;color:#F5B36B}
+.gl-cd{display:flex;justify-content:center;align-items:flex-start;gap:clamp(10px,3vw,36px);margin:6px 0 2px}
+.gl-u{display:flex;flex-direction:column;align-items:center}
+.gl-u b{font:800 clamp(72px,14vw,190px)/1 var(--f-display);letter-spacing:-3px;font-variant-numeric:tabular-nums;background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gl-u span{font:700 clamp(13px,1.6vw,18px)/1 var(--f-body);letter-spacing:3px;text-transform:uppercase;color:#E8ECEF;margin-top:6px}
+.gl-sep{font:800 clamp(56px,10vw,140px)/1 var(--f-display);color:rgba(255,255,255,.25)}
+.gl-small{margin:10px 0 0;font:500 13.5px var(--f-body);color:#B5C0C8;font-variant-numeric:tabular-nums}
+.gl-done{font:800 clamp(32px,6vw,64px)/1.1 var(--f-display);margin-top:8px}
 .hero{position:relative;border-radius:18px;overflow:hidden;color:#fff;background:#E8582A url(img/hero.jpg) right top/cover no-repeat;padding:44px 40px 40px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
 .hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,33,38,.42) 0%,rgba(28,33,38,.14) 55%,rgba(28,33,38,0) 80%);pointer-events:none}
 .hero>*{position:relative;max-width:640px}
@@ -509,10 +518,19 @@ function modPage(m,area){
   ${areas.map(a=>{const it=mp.filter(p=>p.grupo===a); const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
     return `<div class="area-h" id="area-${areaSlug(a)}"><h3>${esc(a)}</h3><span class="note">${it.length} processo${it.length>1?'s':''}${ku.length?' · key user: '+esc(ku.join(', ')):''}</span></div><div class="cards">${it.map(cardHTML).join('')}</div>`;}).join('')||'<div class="panel empty">Nenhum processo neste módulo com o filtro atual.</div>'}`;
 }
+const GOLIVE=new Date('2028-01-03T00:00:00-03:00');
+function goliveParts(){ const ms=GOLIVE-Date.now(); if(ms<=0) return null; return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)}; }
+function goliveHTML(){ const t=goliveParts();
+  if(!t) return `<section class="golive" aria-live="polite"><p class="gl-k">SAP S/4HANA Cinpal</p><div class="gl-done">Go-live realizado em 03/01/2028</div></section>`;
+  return `<section class="golive" aria-label="Contagem regressiva para o go-live"><p class="gl-k">Contagem regressiva para o go-live do SAP S/4HANA · 03/01/2028</p>
+  <div class="gl-cd"><div class="gl-u"><b id="glD">${t.d}</b><span>dias</span></div><div class="gl-sep">:</div><div class="gl-u"><b id="glH">${String(t.h).padStart(2,'0')}</b><span>horas</span></div></div>
+  <p class="gl-small"><span id="glMS">${String(t.m).padStart(2,'0')} min ${String(t.s).padStart(2,'0')} s</span> · horário de Brasília</p></section>`; }
+setInterval(()=>{ const D=document.getElementById('glD'); if(!D) return; const t=goliveParts(); if(!t){ route(); return; }
+  D.textContent=t.d; document.getElementById('glH').textContent=String(t.h).padStart(2,'0'); document.getElementById('glMS').textContent=`${String(t.m).padStart(2,'0')} min ${String(t.s).padStart(2,'0')} s`; },1000);
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
   const card=p=>`<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}</div><h3>${esc(p.titulo)}</h3></a>`;
-  return `<div class="heroWrap"><section class="hero"><img class="hero-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
+  return `${goliveHTML()}<div class="heroWrap"><section class="hero"><img class="hero-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section></div>
   <div class="stats">
     <div class="stat"><b>${DATA.length}</b><span>processos AS-IS no site</span></div>
