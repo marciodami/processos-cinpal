@@ -111,8 +111,9 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .hero{position:relative;border-radius:18px;overflow:hidden;color:#fff;background:#E8582A url(img/hero.jpg) right top/cover no-repeat;padding:44px 40px 40px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
 .hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,33,38,.42) 0%,rgba(28,33,38,.14) 55%,rgba(28,33,38,0) 80%);pointer-events:none}
 .hero>*{position:relative;max-width:640px}
-.hero>.hero-logo{position:absolute;top:30px;right:34px;width:210px;height:auto;max-width:none}
-@media (max-width:860px){section.hero.hero{padding-top:78px}.hero>.hero-logo{top:24px;left:24px;right:auto;width:140px}}
+.heroWrap{container-type:inline-size}
+.hero>.hero-logo{position:static;align-self:flex-start;width:170px;height:auto;max-width:60%;margin-bottom:6px;filter:drop-shadow(0 1px 3px rgba(40,20,10,.35))}
+@container (min-width:1000px){ .hero>.hero-logo{position:absolute;top:30px;right:34px;width:210px;margin:0} }
 .hero .eyebrow{color:#fff;opacity:.92;display:flex;align-items:center;gap:10px}
 .hero .eyebrow::before{content:'';width:22px;height:3px;background:#1E252C;border-radius:2px}
 .hero h1{font-size:clamp(34px,5vw,56px);color:#fff;margin:0;letter-spacing:-1px}
@@ -494,8 +495,8 @@ function modPage(m,area){
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
   const card=p=>`<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}</div><h3>${esc(p.titulo)}</h3></a>`;
-  return `<section class="hero"><img class="hero-logo" src="img/marca/cinpal-branco-400.png" srcset="img/marca/cinpal-branco-400.png 1x, img/marca/cinpal-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
-  <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section>
+  return `<div class="heroWrap"><section class="hero"><img class="hero-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
+  <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section></div>
   <div class="stats">
     <div class="stat"><b>${DATA.length}</b><span>processos AS-IS no site</span></div>
     <div class="stat"><b>${flows}</b><span>fluxos desenhados no site</span></div>
