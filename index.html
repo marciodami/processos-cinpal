@@ -101,8 +101,10 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .nav a .yt{margin-left:auto;font:700 10.5px/1 var(--f-mono);padding:3px 5px;border-radius:4px;background:rgba(227,174,85,.24);color:#F5CF86;flex:0 0 auto}
 .yrf{display:flex;gap:6px;margin:10px 0 2px}
 .yrf button{flex:1;font:600 12.5px var(--f-body);padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
-.thf{margin-top:6px}.thf button span{font-size:13px}
-.tema-btn{min-width:42px;font-size:17px;line-height:1}
+.tema-seg{display:flex;gap:6px}
+.tema-seg button{flex:1;height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:17px;line-height:1;cursor:pointer}
+.tema-seg button:hover{color:var(--ink)}
+.tema-seg button[aria-pressed="true"]{background:var(--accent-tint);border-color:var(--accent);color:var(--accent-ink)}
 .yrf button[aria-pressed="true"]{background:var(--accent-tint);border-color:var(--accent);color:var(--accent-ink)}
 .yr-legend{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
 .yr-legend span{display:inline-flex;align-items:center;gap:8px}
@@ -400,20 +402,19 @@ a.stat:hover .go{text-decoration:underline}
     <div class="topline">
       <a class="brand" href="#inicio" aria-label="Processos Cinpal, início"><img src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="Cinpal – Confiança em avançar" width="400" height="117"><span>Processos · AS-IS</span></a>
       <div class="top-actions">
-        <button class="menu-btn tema-btn" id="temaBtn" type="button" aria-label="Alternar modo claro e escuro" title="Alternar modo claro e escuro">☾</button>
         <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="side">Processos</button>
       </div>
     </div>
     <div class="navs">
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
       <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
-      <div class="yrf thf" role="group" aria-label="Aparência do site"><button type="button" data-tema="light" aria-pressed="false"><span aria-hidden="true">☀</span> Modo claro</button><button type="button" data-tema="dark" aria-pressed="false"><span aria-hidden="true">☾</span> Modo escuro</button></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
       <div id="nav"></div>
       <div class="profile-wrap" id="profileWrap" hidden>
         <div class="profile-menu" id="profileMenu" role="dialog" aria-label="Perfil" hidden>
           <p class="mail-full" id="pmEmail"></p>
           <p class="meta-line" id="pmMeta">Acesso protegido pelo Cloudflare Access.</p>
+          <div class="tema-seg" role="group" aria-label="Modo claro ou escuro"><button type="button" data-tema="light" aria-pressed="false" aria-label="Modo claro" title="Modo claro">☀</button><button type="button" data-tema="dark" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro">☾</button></div>
           <a class="logout" href="/cdn-cgi/access/logout">Sair do site</a>
         </div>
         <button class="profile-row" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Meu perfil">
