@@ -120,7 +120,8 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .cn-f{display:inline-flex;align-items:center;gap:7px;font-weight:700}.cn-f i,.g-lab i{width:11px;height:11px;border-radius:3px;flex:none}
 .cn-f small{font-weight:500;color:var(--soft)}.cn-next{color:var(--soft);font-size:14px}.cn-next b{color:var(--ink)}
 .gantt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.gantt{position:relative;display:grid;grid-template-columns:190px 1fr;min-width:880px;font-size:13px}
+.gantt{position:relative;display:grid;grid-template-columns:270px 1fr;min-width:900px;font-size:13px}
+.g-nm{min-width:0}.g-d{margin-left:auto;font:500 11px var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .g-head{font-weight:700;color:var(--soft)}
 .g-anos,.g-meses{display:flex;border-bottom:1px solid var(--line)}
 .g-anos span{text-align:center;font:700 13px var(--f-display);padding:4px 0;border-left:1px solid var(--line)}
@@ -131,7 +132,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .g-bar{position:absolute;top:8px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .g-bar.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
 .g-dt{position:absolute;top:8px;z-index:3;background:var(--panel);padding:1px 4px;border-radius:4px;font:600 11.5px var(--f-body);color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
-.g-lines{position:absolute;top:0;bottom:0;left:190px;right:0;pointer-events:none;z-index:0}
+.g-lines{position:absolute;top:0;bottom:0;left:270px;right:0;pointer-events:none;z-index:0}
 .g-row,.g-lab{position:relative;z-index:1}
 .g-lines span{position:absolute;top:44px;bottom:0;border-left:1px dashed var(--line2)}
 .g-today,.g-gl{position:absolute;top:44px;bottom:0;border-left:2px solid var(--accent);z-index:2}
@@ -139,7 +140,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .g-today em,.g-gl em{position:absolute;bottom:3px;transform:translateX(-50%);font:700 11px var(--f-body);font-style:normal;white-space:nowrap;color:var(--accent-ink)}
 .g-gl em{color:#C99A1E}
 .gantt{padding-bottom:22px}
-@media (max-width:860px){.crono{padding:18px 16px}.gantt{grid-template-columns:128px 1fr;min-width:760px}.g-lines{left:128px}.g-lab{position:sticky;left:0;z-index:4;background:var(--panel);font-size:12px;white-space:normal;line-height:1.15;padding:0 6px}.g-head{z-index:4}}
+@media (max-width:860px){.crono{padding:18px 16px}.gantt{grid-template-columns:132px 1fr;min-width:740px}.g-lines{left:132px}.g-lab{position:sticky;left:0;z-index:4;background:var(--panel);font-size:12px;white-space:normal;line-height:1.15;padding:0 6px;flex-wrap:wrap;column-gap:6px;row-gap:1px;align-content:center}.g-d{margin-left:17px;font-size:10px}.g-head{z-index:4}}
 .golive{container-type:inline-size;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(120% 140% at 100% 0%,rgba(247,147,30,.28),transparent 55%),#1C2227;color:#fff;padding:26px 32px 22px;text-align:center;border:1px solid rgba(255,255,255,.06)}
 .gl-logo{display:block;margin:4px auto 16px;width:clamp(150px,24cqw,240px);height:auto}
 .gl-k{margin:0;font:700 12.5px/1.3 var(--f-body);letter-spacing:2px;text-transform:uppercase;color:#F5B36B}
@@ -569,7 +570,7 @@ function goliveHTML(){ const t=goliveParts();
 const p2=n=>String(n).padStart(2,'0');
 setInterval(()=>{ const D=document.getElementById('glD'); if(!D) return; const t=goliveParts(); if(!t){ route(); return; }
   D.textContent=t.d; document.getElementById('glH').textContent=p2(t.h); document.getElementById('glM').textContent=p2(t.m); document.getElementById('glS').textContent=p2(t.s); },1000);
-const FASES=[['Prepare','2026-11-30','2027-02-07','#6B7178'],['Freezing (férias coletivas)','2026-12-21','2027-01-15','#B5BCC3'],['Explore','2027-02-08','2027-04-30','#56636F'],['Realize (sprints)','2027-05-03','2027-08-20','#34465A'],['SIT 1','2027-08-23','2027-09-17','#1DB97F'],['SIT 2','2027-09-20','2027-10-15','#1DB97F'],['UAT','2027-10-18','2027-11-05','#12855A'],['Treinamento','2027-11-08','2027-12-03','#6FA8DC'],['Cutover','2027-12-06','2027-12-31','#B3262D'],['Hypercare','2028-01-03','2028-02-04','#E8232A'],['1º fechamento','2028-01-31','2028-02-04','#E68A2E'],['2º fechamento','2028-02-08','2028-03-10','#E68A2E']];
+const FASES=[['Prepare','2026-11-30','2027-02-07','#6B7178'],['Freezing','2026-12-21','2027-01-15','#B5BCC3'],['Explore','2027-02-08','2027-04-30','#56636F'],['Realize (sprints)','2027-05-03','2027-08-20','#34465A'],['SIT 1','2027-08-23','2027-09-17','#1DB97F'],['SIT 2','2027-09-20','2027-10-15','#1DB97F'],['UAT','2027-10-18','2027-11-05','#12855A'],['Treinamento','2027-11-08','2027-12-03','#6FA8DC'],['Cutover','2027-12-06','2027-12-31','#B3262D'],['Hypercare','2028-01-03','2028-02-04','#E8232A'],['1º fechamento','2028-01-31','2028-02-04','#E68A2E'],['2º fechamento','2028-02-08','2028-03-10','#E68A2E']];
 function cronoHTML(){
   const d=x=>new Date(x+'T00:00:00-03:00'), A=d('2026-11-01'), B=d('2028-04-01'), span=B-A, pct=x=>Math.max(0,Math.min(100,(x-A)/span*100));
   const fmt=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4);
@@ -585,7 +586,7 @@ function cronoHTML(){
     <div class="g-lab g-head"></div><div class="g-anos">${anos.map(([y,n])=>`<span style="flex:${n}">${y}</span>`).join('')}</div>
     <div class="g-lab g-head">Fase</div><div class="g-meses">${meses.map(([y,m])=>`<span>${MN[m]}</span>`).join('')}</div>
     ${FASES.map(f=>{ const a=pct(d(f[1])), b=pct(new Date(d(f[2]).getTime()+864e5)); const on=atuais.includes(f);
-      return `<div class="g-lab${on?' on':''}"><i style="background:${f[3]}"></i>${esc(f[0])}</div><div class="g-row"><div class="g-bar${on?' on':''}" style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${f[3]}" title="${esc(f[0])}: ${fmt(f[1])} a ${fmt(f[2])}"></div><span class="g-dt" style="${b>80?`right:calc(${100-a}% + 6px)`:`left:calc(${b}% + 6px)`}">${fmt(f[1])} – ${fmt(f[2])}</span></div>`;}).join('')}
+      return `<div class="g-lab${on?' on':''}"><i style="background:${f[3]}"></i><span class="g-nm">${esc(f[0])}</span><small class="g-d">${fmt(f[1])} – ${fmt(f[2])}</small></div><div class="g-row"><div class="g-bar${on?' on':''}" style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${f[3]}" title="${esc(f[0])}: ${fmt(f[1])} a ${fmt(f[2])}"></div></div>`;}).join('')}
     <div class="g-lines" aria-hidden="true">${meses.map((_,i)=>`<span style="left:${i/meses.length*100}%"></span>`).join('')}
       <b class="g-today" style="left:${pct(now)}%"><em>Hoje</em></b><b class="g-gl" style="left:${pct(d('2028-01-03'))}%"><em>Go-live 03/01/28</em></b></div>
   </div></div></section>`;
