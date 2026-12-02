@@ -333,7 +333,8 @@ details.file .tbl-wrap.fit thead th{border-radius:0}
 .scp{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:9px}
 .scp code{font:700 13px var(--f-mono);background:var(--brand-grad);color:#fff;padding:4px 7px;border-radius:5px;flex:none}
 .scp div{display:flex;flex-direction:column;gap:2px;min-width:0}.scp b{font-size:14px}.scp span{font-size:12px;color:var(--muted)}
-.saptc td:first-child,.saptc th:first-child{white-space:nowrap}.saptc code{font:700 13px var(--f-mono)}
+.saptc td:first-child,.saptc th:first-child{white-space:nowrap}
+.saptc td.fio{font-weight:600;color:var(--accent-ink);min-width:160px}.saptc .muted{font-weight:400;color:var(--muted);font-style:italic}.saptc code{font:700 13px var(--f-mono)}
 .sapglos{border:1px dashed var(--line);border-radius:10px;padding:10px 14px}.sapglos summary{cursor:pointer;font-weight:600}
 .sapglos p{margin:8px 0 0;line-height:1.55;font-size:14.5px}
 .note{font-size:13.5px;color:var(--soft)}
@@ -770,12 +771,12 @@ function sapTab(p){
     <h4>Possibilidades</h4>
     <div class="sapops">${t.op.map(o=>`<div class="sapop${o.rec?' rec':''}">${o.rec?'<span class="recb">Padrão recomendado (best practice)</span>':'<span class="altb">Alternativa</span>'}<b>${esc(o.t)}</b><p>${esc(o.d)}</p></div>`).join('')}</div>
     ${t.sc.length?`<h4>Scope items do SAP Best Practices</h4><div class="sapsc">${t.sc.map(c=>{const x=SAPKB.scope[c]||{t:'',d:''};return `<div class="scp"><code>${esc(c)}</code><div><b>${esc(x.d)}</b><span>${esc(x.t)}</span></div></div>`;}).join('')}</div>`:''}
-    <h4>Transações (T-codes)</h4>
-    <div class="tbl-wrap"><table class="saptc"><thead><tr><th>T-code</th><th>O que é</th><th>Por que usar</th></tr></thead><tbody>${t.tc.map(x=>`<tr><td><code>${esc(x.c)}</code></td><td>${esc(x.n)}</td><td>${esc(x.p)}</td></tr>`).join('')}</tbody></table></div>
+    <h4>Transações (T-codes) e apps Fiori</h4>
+    <div class="tbl-wrap"><table class="saptc"><thead><tr><th>T-code</th><th>App Fiori</th><th>O que é</th><th>Por que usar</th></tr></thead><tbody>${t.tc.map(x=>`<tr><td><code>${esc(x.c)}</code></td><td class="fio">${x.f?esc(x.f):'<span class="muted">só no SAP GUI</span>'}</td><td>${esc(x.n)}</td><td>${esc(x.p)}</td></tr>`).join('')}</tbody></table></div>
   </section>`).join('');
   return `<div class="stack">${txt?`<div class="sap"><b>Resumo para este processo:</b> ${txt}</div>`:''}
-  ${ts.length?`<details class="sapglos"><summary>Como ler esta aba</summary><p><b>Scope item</b> é um "pacote" de processo pronto do SAP Best Practices, com o passo a passo, a configuração e os testes já desenhados. Usar o scope item é o que chamamos de <i>fit-to-standard</i>: adaptar o processo ao padrão do SAP, em vez de adaptar o SAP ao processo.</p><p><b>T-code</b> (código de transação) é o atalho que abre uma tela no SAP. Digita-se o código no campo de comando (ex.: <code>QA32</code>). No SAP Fiori a mesma função aparece como um app com nome em português.</p><p><b>Padrão recomendado</b> é a opção que segue as best practices do SAP. As alternativas servem para casos específicos e devem ser discutidas no Explore.</p></details>${blocos}`:''}
-  <p class="note">${note} Os códigos de scope item podem mudar entre versões do S/4HANA; a lista oficial da versão da Cinpal está no SAP Signavio Process Navigator e será confirmada com a consultoria.</p></div>`;
+  ${ts.length?`<details class="sapglos"><summary>Como ler esta aba</summary><p><b>Scope item</b> é um "pacote" de processo pronto do SAP Best Practices, com o passo a passo, a configuração e os testes já desenhados. Usar o scope item é o que chamamos de <i>fit-to-standard</i>: adaptar o processo ao padrão do SAP, em vez de adaptar o SAP ao processo.</p><p><b>T-code</b> (código de transação) é o atalho que abre uma tela no SAP. Digita-se o código no campo de comando (ex.: <code>QA32</code>). No <b>SAP Fiori</b>, a tela moderna do SAP que abre no navegador e no celular, a mesma função aparece como um <b>app</b>. Na tabela, o nome do app está em inglês, como na biblioteca oficial da SAP; no sistema em português o título aparece traduzido. Quando está escrito "só no SAP GUI", a função é usada pela tela clássica.</p><p><b>Padrão recomendado</b> é a opção que segue as best practices do SAP. As alternativas servem para casos específicos e devem ser discutidas no Explore.</p></details>${blocos}`:''}
+  <p class="note">${note} Versão de referência: <b>${esc(SAPKB&&SAPKB.versao||'SAP S/4HANA 2023')}</b>, a confirmar com a NTT. Scope items alinhados ao SAP Best Practices on-premise/private cloud; a lista oficial da versão fica no SAP Signavio Process Navigator e os apps na SAP Fiori Apps Library, para confirmar no Explore.</p></div>`;
 }
 const TAB_HINT={fluxo:'Fluxo: o passo a passo do processo como é feito hoje, com quem faz cada etapa (cada faixa é uma pessoa ou área).',
  regras:'Regras: o que o processo é, onde as informações ficam hoje e as regras de negócio (prazos, alçadas, critérios, desafios).',
@@ -877,10 +878,10 @@ async function baixarExcel(p,btn){
         r2++;
         if(t.sc.length){ head(ws,r2,['Scope item','Para que serve','Nome no SAP','']); ws.mergeCells(r2,3,r2,4); r2++;
           for(const c of t.sc){ const x=SAPKB.scope[c]||{t:'',d:''}; body(ws,r2,[c,x.d,x.t,'']); ws.mergeCells(r2,3,r2,4); r2++; } r2++; }
-        head(ws,r2,['T-code','O que é','Por que usar','']); ws.mergeCells(r2,3,r2,4); r2++;
-        for(const x of t.tc){ body(ws,r2,[x.c,x.n,x.p,'']); ws.mergeCells(r2,3,r2,4); ws.getCell(r2,1).font={bold:true}; r2++; }
+        head(ws,r2,['T-code','App Fiori','O que é','Por que usar']); r2++;
+        for(const x of t.tc){ body(ws,r2,[x.c,x.f||'só no SAP GUI',x.n,x.p]); ws.getCell(r2,1).font={bold:true}; r2++; }
         r2+=2; }
-      ws.mergeCells(r2,1,r2,4); const nn=ws.getCell(r2,1); nn.value='Sugestão pelo padrão SAP (best practices), a validar no Explore. Os códigos de scope item podem mudar entre versões do S/4HANA.'; nn.font={italic:true,color:{argb:'FF56616B'}}; nn.alignment={wrapText:true}; }
+      ws.mergeCells(r2,1,r2,4); const nn=ws.getCell(r2,1); nn.value='Sugestão pelo padrão SAP (best practices), a validar no Explore. Versão de referência: '+((SAPKB&&SAPKB.versao)||'SAP S/4HANA 2023')+', a confirmar com a NTT.'; nn.font={italic:true,color:{argb:'FF56616B'}}; nn.alignment={wrapText:true}; }
     const buf=await wb.xlsx.writeBuffer();
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const fname=p.modulo.replace(/\//g,'-')+' - '+p.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*[\/\\\u2013\u2014]\s*|\s+-\s+/g,'_').replace(/[^\w .()&+-]+/g,'-').replace(/\s+/g,' ').trim()+'_('+p.ano+').xlsx';
