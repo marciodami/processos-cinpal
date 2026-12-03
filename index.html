@@ -625,13 +625,71 @@ function textBlock(t,cx,cy,w,h,fs,anchorTop){
   const lh=size*1.15, y0=anchorTop?cy+size:cy-(L.length-1)*lh/2+size*0.35;
   return `<text font-size="${size}" text-anchor="middle" fill="var(--ink)">${L.map((l,i)=>`<tspan x="${cx}" y="${(y0+i*lh).toFixed(1)}">${esc(l)}</tspan>`).join('')}</text>`;
 }
+/* rótulos sem sobreposição: cada texto solto (eventos, decisões, dados, setas) procura um lugar livre ao redor da forma */
+function lblLines(t,maxW,fs){ const maxCh=Math.max(6,Math.floor((maxW-8)/(fs*0.56))); const L=wrapText(t,maxCh); const w=Math.max(...L.map(l=>l.length))*fs*0.56+6; return {L,w,h:L.length*fs*1.15+3,fs}; }
+const ovl=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+function placeLbl(lb,an,obs,modo){
+  const g=3, cx=an.x+an.w/2, cy=an.y+an.h/2, B=an.y+an.h+g, T=an.y-g-lb.h, R=an.x+an.w+g, Lf=an.x-g-lb.w, C=cx-lb.w/2, M=cy-lb.h/2;
+  let c;
+  if(modo==='h') c=[[C,an.y-lb.h-2],[C,an.y+4],[C-lb.w/2-6,an.y-lb.h-2],[C+lb.w/2+6,an.y-lb.h-2],[C-lb.w/2-6,an.y+4],[C+lb.w/2+6,an.y+4]];
+  else if(modo==='v') c=[[an.x+5,M],[an.x-5-lb.w,M],[an.x+5,M-lb.h-4],[an.x-5-lb.w,M-lb.h-4],[an.x+5,M+lb.h+4],[an.x-5-lb.w,M+lb.h+4]];
+  else c=[[C,B],[C,T],[R,M],[Lf,M],[R,B],[Lf,B],[R,T],[Lf,T]];
+  for(let k=1;k<=6;k++) c.push([C,B+k*12],[C,T-k*12],[R+k*12,M],[Lf-k*12,M]);
+  let best=null,bs=Infinity;
+  for(const [x,y] of c){ const r={x,y,w:lb.w,h:lb.h}; let s=0; for(const o of obs) if(o!==an) s+=ovl(r,o)*(o.lbl?3:1); if(s<bs){bs=s;best=r;} if(s===0) break; }
+  best.lbl=true; obs.push(best); return best;
+}
+function lblSVG(lb,r,fill,bold){ const cx=r.x+r.w/2, lh=lb.fs*1.15;
+  return `<text font-size="${lb.fs}"${bold?' font-weight="600"':''} text-anchor="middle" fill="${fill||'var(--ink)'}" stroke="var(--lane)" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${lb.L.map((l,i)=>`<tspan x="${cx.toFixed(1)}" y="${(r.y+lb.fs+i*lh).toFixed(1)}">${esc(l)}</tspan>`).join('')}</text>`; }
 function drawDiagram(d){
-  const xs=[],ys=[];
-  const add=(x,y,w,h)=>{xs.push(x,x+(w||0));ys.push(y,y+(h||0));};
-  add(d.pool.x,d.pool.y,d.pool.w,d.pool.h); d.lanes.forEach(l=>add(l.x,l.y,l.w,l.h)); d.nodes.forEach(n=>add(n.x,n.y,n.w,n.h+(n.k==='task'||n.k==='sub'?0:40))); d.arts.forEach(a=>add(a.x,a.y,a.w,a.h+30)); d.edges.forEach(e=>e.p.forEach(p=>add(p[0],p[1]))); (d.assoc||[]).forEach(a=>a.forEach(p=>add(p[0],p[1])));
+  // 0) anotações: só a parte com texto é desenhada, então as linhas tracejadas (associações) são presas ao colchete visível
+  const near=(p,b,m=20)=>p[0]>=b.x-m&&p[0]<=b.x+b.w+m&&p[1]>=b.y-m&&p[1]<=b.y+b.h+m;
+  const assoc=(d.assoc||[]).map(a=>Array.isArray(a)?{p:a.map(p=>p.slice())}:{...a,p:(a.p||[]).map(p=>p.slice())});
+  const anot=new Map();
+  const solidos=d.nodes.map(n=>({x:n.x,y:n.y,w:n.w,h:n.h})).concat(d.arts.filter(a=>a.k!=='Annotation').map(a=>({x:a.x,y:a.y,w:a.w,h:a.h})));
+  d.arts.forEach(a=>{ if(a.k!=='Annotation') return; const L=wrapText(a.t,Math.max(10,Math.floor((a.w-8)/5))).slice(0,Math.max(1,Math.floor(a.h/11)));
+    const tw=Math.max(30,Math.max(0,...L.map(l=>l.length))*5.0+10);
+    // anotação em cima de uma atividade ou documento: desliza para o lugar livre mais próximo
+    const livre=(dx,dy)=>{ const r={x:a.x+dx,y:a.y+dy,w:tw,h:a.h}; return !solidos.some(o=>ovl(r,o)>4); }; let mv=[0,0];
+    if(!livre(0,0)) busca: for(let st=8;st<=200;st+=8) for(const v of [[st,0],[-st,0],[0,st],[0,-st],[st,st],[-st,st],[st,-st],[-st,-st]]) if(livre(v[0],v[1])){ mv=v; break busca; }
+    const o={L,tw,side:'l',x:a.x+mv[0],y:a.y+mv[1],w:tw,h:a.h}; solidos.push(o); anot.set(a,o); });
+  // associação com origem e destino conhecidos: linha reta de borda a borda, com seta (entrando na atividade = input, saindo = output)
+  const porId=new Map(); d.nodes.forEach(n=>{ if(n.id) porId.set(n.id,n); }); d.arts.forEach(a=>{ if(a.id) porId.set(a.id,a); });
+  const centro=e=>{ const o=anot.get(e); return o?[o.x+o.tw/2,o.y+o.h/2]:[e.x+e.w/2,e.y+e.h/2]; };
+  const borda=(e,tx,ty)=>{ const o=anot.get(e); if(o){ const right=tx>o.x+o.tw/2; if(right) o.side='r'; return [right?o.x+o.tw:o.x,Math.max(o.y+4,Math.min(o.y+o.h-4,ty))]; }
+    const [cx,cy]=centro(e), dx=tx-cx, dy=ty-cy; if(!dx&&!dy) return [cx,cy]; let k;
+    if(e.k==='start'||e.k==='end'||e.k==='inter') k=(e.w/2)/Math.hypot(dx,dy);
+    else if(e.k==='gateway') k=1/(Math.abs(dx)/(e.w/2)+Math.abs(dy)/(e.h/2));
+    else k=Math.min(dx?(e.w/2)/Math.abs(dx):Infinity,dy?(e.h/2)/Math.abs(dy):Infinity);
+    return [Math.round(cx+dx*k),Math.round(cy+dy*k)]; };
+  assoc.forEach(a=>{ const S=porId.get(a.s), T=porId.get(a.t); if(!S||!T) return;
+    const anS=anot.has(S), anT=anot.has(T); let [sx,sy]=centro(S), [tx,ty]=centro(T);
+    const p1=borda(S,tx,ty), p2=borda(T,p1[0],p1[1]); a.p=[anS?borda(S,p2[0],p2[1]):p1,p2]; a.ok=true;
+    if(!anS&&!anT){ a.fim=a.dir!=='From'; a.ini=a.dir==='From'||a.dir==='Both'; } });
+  assoc.forEach(a=>{ if(a.ok||!a.p.length) return; const pts=a.p; [0,pts.length-1].forEach(ix=>{ const p=pts[ix];
+    for(const [a,o] of anot){ if(!near(p,{x:a.x,y:a.y,w:a.w,h:a.h})) continue;
+      const dir=pts[ix===0?Math.min(1,pts.length-1):Math.max(0,pts.length-2)]; const right=(dir?dir[0]:p[0])>o.x+o.tw/2;
+      if(right) o.side='r'; pts[ix]=[right?o.x+o.tw:o.x, Math.max(o.y+4,Math.min(o.y+o.h-4,p[1]))]; break; } }); });
+  // sem origem/destino gravados (dados antigos): descobre pelas pontas da linha; a primeira ponta é a origem
+  const acha=p=>{ let best=null,ba=Infinity; for(const e of d.nodes.concat(d.arts)){ if(e.k==='Annotation'||e.k==='Text') continue; if(near(p,e,6)){ const ar=e.w*e.h; if(ar<ba){ ba=ar; best=e; } } } return best; };
+  assoc.forEach(a=>{ if(a.ok||a.p.length<2) return; const S=acha(a.p[0]), T=acha(a.p[a.p.length-1]); if(S&&T&&S!==T) a.fim=true; });
+  // 1) obstáculos: todas as formas
+  const obs=[], box=new Map();
+  d.nodes.forEach(n=>{ const b={x:n.x,y:n.y,w:n.w,h:n.h}; obs.push(b); box.set(n,b); });
+  d.arts.forEach(a=>{ const o=anot.get(a); const b=o?{x:o.x,y:o.y,w:o.tw,h:o.h}:{x:a.x,y:a.y,w:a.w,h:a.h}; obs.push(b); box.set(a,b); });
+  // 2) rótulos soltos, um de cada vez, sempre num lugar livre
+  const labels=[];
+  d.nodes.forEach(n=>{ if(n.k==='task'||n.k==='sub'||!n.t) return; const lb=lblLines(n.t,n.k==='gateway'?130:120,9.5); labels.push([lb,placeLbl(lb,box.get(n),obs)]); });
+  d.arts.forEach(a=>{ if(!(a.k==='store'||a.k==='DataObject')||!a.t) return; if(a.k==='DataObject'&&a.w>=70&&a.h>=35) return; const lb=lblLines(a.t,130,9.5); labels.push([lb,placeLbl(lb,box.get(a),obs)]); });
+  d.edges.forEach(e=>{ if(!e.t) return; let best=0,bi=0; for(let i=0;i<e.p.length-1;i++){const dl=Math.hypot(e.p[i+1][0]-e.p[i][0],e.p[i+1][1]-e.p[i][1]); if(dl>best){best=dl;bi=i;}}
+    const a=e.p[bi],b=e.p[bi+1], horiz=Math.abs(b[1]-a[1])<2, lb=lblLines(e.t,110,10);
+    labels.push([lb,placeLbl(lb,{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,w:0,h:0},obs,horiz?'h':'v'),1]); });
+  // 3) área do desenho (inclui os rótulos)
+  const xs=[],ys=[]; const add=(x,y,w,h)=>{xs.push(x,x+(w||0));ys.push(y,y+(h||0));};
+  add(d.pool.x,d.pool.y,d.pool.w,d.pool.h); d.lanes.forEach(l=>add(l.x,l.y,l.w,l.h)); d.nodes.forEach(n=>add(n.x,n.y,n.w,n.h)); d.arts.forEach(a=>{ const o=anot.get(a); o?add(o.x,o.y,o.tw,o.h):add(a.x,a.y,a.w,a.h); }); d.edges.forEach(e=>e.p.forEach(p=>add(p[0],p[1]))); assoc.forEach(a=>a.p.forEach(p=>add(p[0],p[1]))); labels.forEach(([,r])=>add(r.x,r.y,r.w,r.h));
   const minX=Math.min(...xs)-20, minY=Math.min(...ys)-20, W=Math.max(...xs)-minX+20, H=Math.max(...ys)-minY+20;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${W} ${H}" width="${W}" height="${H}" font-family="IBM Plex Sans, system-ui, sans-serif" role="img" aria-label="Fluxo ${esc(d.nome)}">
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>`;
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker><marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--muted)" stroke-width="1.6"/></marker></defs>`;
   const laneX=d.lanes.length?Math.min(...d.lanes.map(l=>l.x)):d.pool.x;
   s+=`<rect x="${d.pool.x}" y="${d.pool.y}" width="${d.pool.w}" height="${d.pool.h}" fill="var(--lane)" stroke="var(--line)" />`;
   if(laneX>d.pool.x){ s+=`<rect x="${d.pool.x}" y="${d.pool.y}" width="${laneX-d.pool.x}" height="${d.pool.h}" fill="var(--lane-head)" stroke="var(--line)"/>`;
@@ -639,18 +697,14 @@ function drawDiagram(d){
   d.lanes.forEach(l=>{ s+=`<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" fill="none" stroke="var(--line)"/><rect x="${l.x}" y="${l.y}" width="26" height="${l.h}" fill="var(--lane-head)" stroke="var(--line)"/>`;
     const L=wrapText(l.t,Math.max(8,Math.floor((l.h-10)/6.2))).slice(0,2), cx=l.x+13, cy=l.y+l.h/2;
     s+=`<text transform="translate(${cx} ${cy}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${L.map((t,i)=>`<tspan x="0" y="${(i-(L.length-1)/2)*12+4}">${esc(t)}</tspan>`).join('')}</text>`; });
-  d.edges.forEach(e=>{ const pts=e.p.map(p=>p.join(',')).join(' ');
-    s+=`<polyline points="${pts}" fill="none" stroke="var(--soft)" stroke-width="1.3" marker-end="url(#ar)"/>`;
-    if(e.t){ let best=0,bi=0; for(let i=0;i<e.p.length-1;i++){const dl=Math.hypot(e.p[i+1][0]-e.p[i][0],e.p[i+1][1]-e.p[i][1]); if(dl>best){best=dl;bi=i;}}
-      const a=e.p[bi],b=e.p[bi+1], mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, horiz=Math.abs(b[1]-a[1])<2;
-      s+=`<text x="${horiz?mx:mx+6}" y="${horiz?my-5:my}" font-size="10" font-weight="600" fill="var(--accent-ink)" text-anchor="${horiz?'middle':'start'}">${esc(e.t)}</text>`; } });
-  (d.assoc||[]).forEach(a=>{ s+=`<polyline points="${a.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="3 3"/>`; });
+  d.edges.forEach(e=>{ s+=`<polyline points="${e.p.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--soft)" stroke-width="1.3" marker-end="url(#ar)"/>`; });
+  assoc.forEach(a=>{ if(a.p.length<2) return; s+=`<polyline points="${a.p.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-dasharray="3 3"${a.fim?' marker-end="url(#ard)"':''}${a.ini?' marker-start="url(#ard)"':''}/>`; });
   d.arts.forEach(a=>{
     if(a.k==='Text'){ s+=`<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="var(--task)" stroke="var(--muted)" stroke-width="1"/>`+textBlock(a.t,a.x+a.w/2,a.y+a.h/2,a.w,a.h,9.5); }
-    else if(a.k==='Annotation'){ s+=`<path d="M${a.x+10} ${a.y}H${a.x}V${a.y+a.h}H${a.x+10}" fill="none" stroke="var(--muted)"/>`;
-      const L=wrapText(a.t,Math.max(10,Math.floor((a.w-8)/5))).slice(0,Math.max(1,Math.floor(a.h/11))); s+=`<text font-size="9.5" fill="var(--soft)">${L.map((t,i)=>`<tspan x="${a.x+5}" y="${a.y+11+i*11}">${esc(t)}</tspan>`).join('')}</text>`; }
-    else if(a.k==='store'){ const x=a.x,y=a.y,w=a.w,h=a.h; s+=`<path d="M${x} ${y+6}C${x} ${y-2} ${x+w} ${y-2} ${x+w} ${y+6}V${y+h-6}C${x+w} ${y+h+2} ${x} ${y+h+2} ${x} ${y+h-6}Z M${x} ${y+6}C${x} ${y+14} ${x+w} ${y+14} ${x+w} ${y+6}" fill="var(--task)" stroke="var(--task-line)"/>`+(a.t?textBlock(a.t,x+w/2,y+h+2,130,40,9.5,true):''); }
-    else if(a.k==='DataObject'){ const x=a.x,y=a.y,w=a.w,h=a.h; s+=`<path d="M${x} ${y}H${x+w-10}L${x+w} ${y+10}V${y+h}H${x}Z M${x+w-10} ${y}V${y+10}H${x+w}" fill="var(--task)" stroke="var(--task-line)"/>`+(a.t?(w>=70&&h>=35?textBlock(a.t,x+w/2,y+h/2+2,w-4,h-6,9.5):textBlock(a.t,x+w/2,y+h+2,130,40,9.5,true)):''); }
+    else if(a.k==='Annotation'){ const o=anot.get(a), L=o.L, bx=o.side==='r'?o.x+o.tw:o.x, k=o.side==='r'?-10:10;
+      s+=`<path d="M${bx+k} ${o.y}H${bx}V${o.y+o.h}H${bx+k}" fill="none" stroke="var(--muted)"/>`; s+=`<text font-size="9.5" fill="var(--soft)">${L.map((t,i)=>`<tspan x="${o.x+5}" y="${o.y+11+i*11}">${esc(t)}</tspan>`).join('')}</text>`; }
+    else if(a.k==='store'){ const x=a.x,y=a.y,w=a.w,h=a.h; s+=`<path d="M${x} ${y+6}C${x} ${y-2} ${x+w} ${y-2} ${x+w} ${y+6}V${y+h-6}C${x+w} ${y+h+2} ${x} ${y+h+2} ${x} ${y+h-6}Z M${x} ${y+6}C${x} ${y+14} ${x+w} ${y+14} ${x+w} ${y+6}" fill="var(--task)" stroke="var(--task-line)"/>`; }
+    else if(a.k==='DataObject'){ const x=a.x,y=a.y,w=a.w,h=a.h; s+=`<path d="M${x} ${y}H${x+w-10}L${x+w} ${y+10}V${y+h}H${x}Z M${x+w-10} ${y}V${y+10}H${x+w}" fill="var(--task)" stroke="var(--task-line)"/>`+(a.t&&w>=70&&h>=35?textBlock(a.t,x+w/2,y+h/2+2,w-4,h-6,9.5):''); }
   });
   d.nodes.forEach(n=>{ const cx=n.x+n.w/2, cy=n.y+n.h/2;
     if(n.k==='task'||n.k==='sub'){ s+=`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7" fill="var(--task)" stroke="var(--task-line)" stroke-width="1.2"/>`+textBlock(n.t,cx,cy-(n.k==='sub'?4:0),n.w,n.h-(n.k==='sub'?10:0),10);
@@ -660,15 +714,14 @@ function drawDiagram(d){
       else if(n.g==='inc') s+=`<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="var(--gate-line)" stroke-width="2.2"/>`;
       else if(n.g==='evt') s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="none" stroke="var(--gate-line)" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="6" fill="none" stroke="var(--gate-line)" stroke-width="1.2"/>`;
       else if(n.g==='cpx') s+=`<path d="M${cx} ${cy-9}V${cy+9}M${cx-9} ${cy}H${cx+9}M${cx-6} ${cy-6}L${cx+6} ${cy+6}M${cx+6} ${cy-6}L${cx-6} ${cy+6}" stroke="var(--gate-line)" stroke-width="2"/>`;
-      else s+=`<path d="M${cx-7} ${cy-7}L${cx+7} ${cy+7}M${cx+7} ${cy-7}L${cx-7} ${cy+7}" stroke="var(--gate-line)" stroke-width="2"/>`;
-      if(n.t) s+=textBlock(n.t,cx,n.y+n.h+2,130,40,9.5,true); }
+      else s+=`<path d="M${cx-7} ${cy-7}L${cx+7} ${cy+7}M${cx+7} ${cy-7}L${cx-7} ${cy+7}" stroke="var(--gate-line)" stroke-width="2"/>`; }
     else { const r=n.w/2, col=n.k==='start'?'var(--start)':(n.k==='end'?'var(--end)':'var(--steel)'), sw=n.k==='end'?3.5:1.6;
-      s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--task)" stroke="${col}" stroke-width="${sw}"/>`+(n.k==='inter'?`<circle cx="${cx}" cy="${cy}" r="${r-3}" fill="none" stroke="${col}" stroke-width="1.2"/>`:'');
-      if(n.t) s+=textBlock(n.t,cx,n.y+n.h+2,120,40,9.5,true); }
+      s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--task)" stroke="${col}" stroke-width="${sw}"/>`+(n.k==='inter'?`<circle cx="${cx}" cy="${cy}" r="${r-3}" fill="none" stroke="${col}" stroke-width="1.2"/>`:''); }
   });
+  // rótulos por último, por cima de tudo
+  labels.forEach(([lb,r,isEdge])=>{ s+=lblSVG(lb,r,isEdge?'var(--accent-ink)':null,!!isEdge); });
   return {svg:s+'</svg>',W,H};
 }
-
 function flowTab(p){
   const imgs=p.imagens||[];
   if(!p.diagramas.length&&!imgs.length) return `<div class="panel empty">Este processo ainda não tem fluxo desenhado.</div>`;
