@@ -673,6 +673,15 @@ function drawDiagram(d){
   // sem origem/destino gravados (dados antigos): descobre pelas pontas da linha; a primeira ponta é a origem
   const acha=p=>{ let best=null,ba=Infinity; for(const e of d.nodes.concat(d.arts)){ if(e.k==='Annotation'||e.k==='Text') continue; if(near(p,e,6)){ const ar=e.w*e.h; if(ar<ba){ ba=ar; best=e; } } } return best; };
   assoc.forEach(a=>{ if(a.ok||a.hide||a.p.oculta||a.p.length<2) return; const S=acha(a.p[0]), T=acha(a.p[a.p.length-1]); if(S&&T&&S!==T) a.fim=true; });
+  // documento sem ligação no Bizagi, encostado numa atividade: liga como input (seta entrando na atividade)
+  const ligados=new Set(); assoc.forEach(a=>{ if(a.hide||a.p.oculta) return; if(a.ok){ ligados.add(porId.get(a.s)); ligados.add(porId.get(a.t)); } else if(a.p.length){ ligados.add(acha(a.p[0])); ligados.add(acha(a.p[a.p.length-1])); } });
+  const folga=(a,n)=>Math.hypot(Math.max(0,Math.abs((a.x+a.w/2)-(n.x+n.w/2))-(a.w+n.w)/2),Math.max(0,Math.abs((a.y+a.h/2)-(n.y+n.h/2))-(a.h+n.h)/2));
+  d.arts.forEach(o=>{ if(o.k!=='DataObject'||ligados.has(o)) return; let best=null,bd=61; d.nodes.forEach(n=>{ if(n.k!=='task'&&n.k!=='sub') return; const g=folga(o,n); if(g<bd){ bd=g; best=n; } }); if(!best) return;
+    const n=best, ox0=Math.max(o.x,n.x), ox1=Math.min(o.x+o.w,n.x+n.w), oy0=Math.max(o.y,n.y), oy1=Math.min(o.y+o.h,n.y+n.h), acima=o.y+o.h/2<n.y+n.h/2, esq=o.x+o.w/2<n.x+n.w/2; let pts;
+    if(ox1-ox0>4){ const x=Math.round((ox0+ox1)/2); pts=acima?[[x,o.y+o.h],[x,n.y]]:[[x,o.y],[x,n.y+n.h]]; }
+    else if(oy1-oy0>4){ const y=Math.round((oy0+oy1)/2); pts=esq?[[o.x+o.w,y],[n.x,y]]:[[o.x,y],[n.x+n.w,y]]; }
+    else { const y=Math.round(o.y+o.h/2), x=Math.round(n.x+n.w/2); pts=[[esq?o.x+o.w:o.x,y],[x,y],[x,acima?n.y:n.y+n.h]]; }
+    assoc.push({p:pts,ok:true,fim:true}); });
   // 1) obstáculos: todas as formas
   const obs=[], box=new Map();
   d.nodes.forEach(n=>{ const b={x:n.x,y:n.y,w:n.w,h:n.h}; obs.push(b); box.set(n,b); });
