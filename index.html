@@ -421,6 +421,21 @@ a.stat:hover .go{text-decoration:underline}
   .rules{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* aba Dados: sistemas */
+.sys-intro{display:flex;flex-direction:column;gap:10px}
+.sys-chain,.sys-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0;font:600 13.5px/1.2 var(--f-body);color:var(--ink)}
+.sys-chain span,.sys-flow span{padding:5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.sys-chain span.end,.sys-flow span.end{background:var(--accent);border-color:var(--accent);color:#fff}
+.sys-flow{font-size:12.5px}
+.sys-sum{display:flex;flex-wrap:wrap;gap:8px}
+.sys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.sys{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sys-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sys-h h4{margin:0;font:700 15.5px/1.3 var(--f-display)}
+.sys-tag{flex:none;font:700 11.5px/1 var(--f-body);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.sys-tag.subst{background:var(--accent-tint);color:var(--accent-ink)}.sys-tag.manter{background:var(--ok-tint);color:var(--ok)}.sys-tag.aval{background:var(--warn-tint);color:var(--warn)}
+.sys-onde{margin:0;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.sys-prod{display:flex;flex-wrap:wrap;gap:5px}.sys-prod span{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--ink)}.sys-prod span.more{color:var(--soft)}
+.sys details.file{margin-top:2px}
 </style>
 </head>
 <body>
@@ -800,12 +815,35 @@ function printsHTML(p){
   <div class="pgrid">${P.map((im,i)=>`<button type="button" class="pthumb" data-pi="${i}" aria-label="Ampliar print ${i+1}"><img src="${im.src}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async" alt="Print ${i+1} do AS-IS de ${esc(p.titulo)}"><span>${i+1}</span></button>`).join('')}</div>
   <p class="note pmiss" hidden>Os prints ficam no site processoscinpal.pages.dev (são muitas imagens para esta prévia).</p></section>`;
 }
+/* aba Dados: os sistemas usados no processo, o que cada um produz e o caminho no SAP */
+const SYS_TAG={subst:['Substituir pelo SAP','Planilha, papel ou documento solto: pelo padrão SAP (best practices), esses dados passam a ser registrados no próprio SAP e o arquivo é aposentado.'],
+ manter:['Manter e integrar','Ferramenta especializada: o padrão é mantê-la e ligá-la ao SAP por integração, sem duplicar o cadastro.'],
+ aval:['Avaliar no Explore','Sistema próprio: decidir no Explore se o SAP cobre a função (substitui) ou se o sistema fica e se integra ao SAP.']};
+function sysTipo(nome,onde){ const t=String(nome+' '+onde).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  if(/teamcenter|minitab|power ?bi|quality analyst|isoqualitas|sharepoint|autocad|solidworks|catia/.test(t)) return 'manter';
+  if(/fisico|papel|impress|quadro|ficha|caderno|excel|planilha|xlsx|xlsm|vba|\bpdf\b|word|\.docx?/.test(t)) return 'subst';
+  return 'aval'; }
+const sysArrow=`<svg width="22" height="8" viewBox="0 0 64 22" aria-hidden="true" style="flex:none"><path d="M3 11 L59 11 M49 3 L60 11 L49 19" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 function dataTab(p){
   const pr=printsHTML(p);
-  if(!p.tabelas.length) return pr?`<div class="stack">${pr}<div class="panel empty">A tradução dos campos (aba Tabelas AS IS) não foi preenchida.</div></div>`:`<div class="panel empty">Nenhum dado levantado neste mapeamento.</div>`;
+  if(!p.tabelas.length) return pr?`<div class="stack">${pr}<div class="panel empty">Os sistemas e campos do processo (aba Tabelas da planilha) não foram preenchidos.</div></div>`:`<div class="panel empty">Nenhum sistema levantado neste mapeamento.</div>`;
   const byFile=new Map(); p.tabelas.forEach(t=>{const k=t[0]||'Sem nome'; if(!byFile.has(k)) byFile.set(k,{st:t[1],rows:[]}); byFile.get(k).rows.push(t);});
-  return `<div class="stack">${pr}<h3 class="sub-h">O que significa cada campo</h3><p class="note">${byFile.size} arquivos ou registros usados hoje, com ${p.tabelas.length} campos. É a base para planejar a carga de dados no SAP.</p>
-  ${[...byFile].map(([f,o],i)=>`<details class="file" ${i===0?'open':''}><summary>${esc(f)}<span>${o.rows.length} campos${o.st?' · '+esc(o.st):''}</span></summary><div class="tbl-wrap"><table><thead><tr><th>Campo</th><th>O que é</th></tr></thead><tbody>${o.rows.map(r=>`<tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}</div>`;
+  const L=[...byFile].map(([f,o])=>({f,...o,tipo:sysTipo(f,o.st||'')}));
+  const cnt=k=>L.filter(x=>x.tipo===k).length;
+  const card=(x,i)=>`<article class="sys">
+    <div class="sys-h"><h4>${esc(x.f)}</h4><span class="sys-tag ${x.tipo}" title="${esc(SYS_TAG[x.tipo][1])}">${SYS_TAG[x.tipo][0]}</span></div>
+    ${x.st?`<p class="sys-onde"><b>Onde fica:</b> ${esc(x.st)}</p>`:''}
+    <p class="sys-flow"><span>Sistema atual</span>${sysArrow}<span>${x.rows.length} informaç${x.rows.length===1?'ão':'ões'}</span>${sysArrow}<span class="end">${SYS_TAG[x.tipo][0]}</span></p>
+    <div class="sys-prod">${x.rows.slice(0,8).map(r=>`<span>${esc(r[2])}</span>`).join('')}${x.rows.length>8?`<span class="more">+${x.rows.length-8}</span>`:''}</div>
+    <details class="file" ${i===0&&L.length===1?'open':''}><summary>O que significa cada informação<span>${x.rows.length} campos</span></summary><div class="tbl-wrap"><table><thead><tr><th>Informação</th><th>O que é</th></tr></thead><tbody>${x.rows.map(r=>`<tr><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></details>
+  </article>`;
+  return `<div class="stack">
+  <div class="sys-intro"><p class="sys-chain"><span>Sistemas usados</span>${sysArrow}<span>O que produzem</span>${sysArrow}<span class="end">Caminho no SAP</span></p>
+  <p class="note">${L.length} sistema${L.length===1?'':'s'}, planilha${L.length===1?'':'s'} ou registro${L.length===1?'':'s'} usado${L.length===1?'':'s'} neste processo, com ${p.tabelas.length} informações no total. Serve para decidir, na implantação, o que vira configuração e dado no SAP e o que fica e se integra.</p>
+  <div class="sys-sum">${['subst','aval','manter'].filter(k=>cnt(k)).map(k=>`<span class="sys-tag ${k}">${cnt(k)} · ${SYS_TAG[k][0]}</span>`).join('')}</div>
+  <p class="note">A etiqueta é uma sugestão inicial pelo padrão SAP (best practices), feita pelo tipo de sistema. A decisão final é do Head do módulo com a consultoria, no Explore.</p></div>
+  <div class="sys-grid">${L.map(card).join('')}</div>
+  ${pr}</div>`;
 }
 function mountPrints(p){
   const g=document.querySelector('.pgrid'); if(!g) return;
@@ -845,7 +883,7 @@ const TAB_HINT={fluxo:'Fluxo: o passo a passo do processo como é feito hoje, co
  regras:'Regras: o que o processo é, onde as informações ficam hoje e as regras de negócio (prazos, alçadas, critérios, desafios).',
  raci:'RACI: quem executa (R), quem aprova (A), quem é consultado (C) e quem só é informado (I) em cada etapa.',
  sipoc:'SIPOC: quem fornece (S) o que entra (I), o processo (P), o que sai (O) e quem recebe (C).',
- dados:'Dados: os prints das telas, planilhas e etiquetas usados hoje e o que significa cada campo. É a base para saber o que vai precisar ser cadastrado ou migrado para o SAP.',
+ dados:'Dados: os sistemas, planilhas e registros usados no processo, as informações que cada um produz e o caminho de cada um no SAP (vira configuração e dado no SAP, ou fica e se integra).',
  sap:'No SAP: como o processo fica no S/4HANA pelo padrão (fit-to-standard), as possibilidades, os scope items e as transações que serão usadas.'};
 const TABS=[['fluxo','Fluxo',p=>nFlows(p)],['regras','Regras',p=>Object.keys(p.regras).length],['raci','RACI',p=>p.raci.length],['sipoc','SIPOC',p=>p.sipoc.length],['dados','Dados',p=>p.tabelas.length+(p.prints||[]).length],['sap','No SAP',()=>null]];
 function proc(p){
