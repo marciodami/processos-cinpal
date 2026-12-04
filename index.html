@@ -123,6 +123,15 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .ev-d{display:flex;flex-direction:column;align-items:center;line-height:1.1}.ev-d b{font:700 17px var(--f-display);font-variant-numeric:tabular-nums}.ev-d small{font-size:11.5px;color:var(--muted)}
 .ev-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ev-t b{font-weight:600;font-size:14.5px}.ev-t small{font-size:12.5px;color:var(--soft)}
 .ev-q{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.ev-l li.ev-has{grid-template-rows:auto auto}
+.ev-sub{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:8px}
+.ev-sub summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent-ink)}
+.ev-sub ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ev-sub li{display:grid;grid-template-columns:104px 1fr 84px 110px;gap:10px;align-items:center;padding:6px 4px;border:0;border-left:0;background:none;border-radius:0;font-size:13px;border-bottom:1px solid var(--line2)}
+.es-d{font-weight:700;font-variant-numeric:tabular-nums}.es-h{color:var(--soft);text-align:right;white-space:nowrap}
+.es-m{justify-self:end;font:700 10.5px/1 var(--f-body);padding:4px 7px;border-radius:5px;white-space:nowrap}
+.es-m.pres{background:rgba(232,58,36,.12);color:#C2341D}.es-m.virt{background:rgba(36,42,48,.1);color:var(--ink)}.es-m.ferias{background:var(--muted-tint);color:var(--soft)}
+@media (max-width:600px){.ev-sub li{grid-template-columns:70px 1fr;row-gap:4px}.es-h{text-align:left;grid-column:2}.es-m{grid-column:2;justify-self:start}}
 .ev-k{font:700 10.5px/1 var(--f-body);letter-spacing:.8px;text-transform:uppercase;padding:4px 7px;border-radius:5px;background:var(--muted-tint);color:var(--soft)}
 @media (max-width:600px){.ev-l li{grid-template-columns:52px 1fr;gap:10px}.ev-q{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
 .cn-k{font:700 11.5px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:#fff;background:var(--brand-grad);padding:6px 9px;border-radius:6px}
@@ -613,16 +622,12 @@ setInterval(()=>{ const D=document.getElementById('glD'); if(!D) return; const t
 const FASES=[['Prepare','2026-11-30','2027-02-07','#6B7178'],['Freezing','2026-12-21','2027-01-15','#B5BCC3'],['Explore','2027-02-08','2027-04-30','#56636F'],['Realize (sprints)','2027-05-03','2027-08-20','#34465A'],['SIT 1','2027-08-23','2027-09-17','#1DB97F'],['SIT 2','2027-09-20','2027-10-15','#1DB97F'],['UAT','2027-10-18','2027-11-05','#12855A'],['Treinamento','2027-11-08','2027-12-03','#6FA8DC'],['Cutover','2027-12-06','2027-12-31','#B3262D'],['Hypercare','2028-01-03','2028-02-04','#E8232A'],['1º fechamento','2028-01-31','2028-02-04','#E68A2E'],['2º fechamento','2028-02-08','2028-03-10','#E68A2E']];
 /* próximos eventos da Prepare (alinhamento do time de 04/12/2026) */
 const EVENTOS=[
- ['2026-12-08','','Onboarding NTT: integração Cinpal e contextualização do projeto','SSMA e Compliance (2 h) e contexto do projeto (6 h)','onb'],
- ['2026-12-10','','Onboarding NTT: apresentação das ferramentas','SharePoint, Teams, Viva Engage e Planner (2 h)','onb'],
+ ['2026-11-30','2027-01-15','Onboarding dos consultores NTT','Frente da Prepare: integração do time da NTT à Cinpal','onb'],
  ['2026-12-11','','Soft skill: kickoff com os key users','Apresentação do pré-trabalho do Módulo 1 (3 h on-line)','soft'],
- ['2026-12-14','','Onboarding NTT: fit cultural, processos e integração do time','Valores Cinpal e Visão 2030, entendimento dos processos com time SAP, gerentes e ativadores, integração time + NTT','onb'],
  ['2026-12-16','','Soft skill: Módulo 1 + Desafio 1','6 h presencial','soft'],
- ['2026-12-17','','Onboarding NTT: treinamento peça acabada e visita às plantas','Plantas 02 e 03 pela manhã, Planta 01 à tarde','onb'],
  ['2026-12-21','2027-01-10','Férias coletivas de key users e consultores','Freezing do projeto vai até 15/01/2027','pausa'],
  ['2027-01-14','','Soft skill: Mentoria 1 + pré-trabalho do Módulo 2','3 h on-line','soft'],
  ['2027-01-15','','Soft skill: Módulo 2 + Desafio 2','6 h presencial','soft'],
- ['2027-01-18','','Apresentação da governança','Estrutura, papéis e responsabilidades, rituais e rotinas (2 h)','onb'],
  ['2027-01-19','','Kick-off do projeto','Cialgas II, cerca de 170 pessoas','marco'],
  ['2027-01-20','','Soft skill: Mentoria 2 + pré-trabalho do Módulo 3','3 h on-line','soft'],
  ['2027-01-22','','Soft skill: Módulo 3 + Desafio 3','6 h presencial','soft'],
@@ -630,7 +635,26 @@ const EVENTOS=[
  ['2027-02-08','','Início do Explore (workshops fit-to-standard)','Soft skill: Mentoria 3 + pré-trabalho do Módulo 4 (3 h on-line)','marco'],
  ['2027-02-10','','Soft skill: Módulo 4 + Desafio 4','6 h presencial','soft'],
  ['2027-02-15','','Soft skill: Mentoria 4','1 h on-line','soft']];
+/* atividades dentro do onboarding dos consultores (cronograma do onboarding NTT) */
+const ONBOARDING=[
+ ['2026-11-27','2026-12-04','Envio das documentações','—','Virtual'],
+ ['2026-12-04','2026-12-18','Leitura do diagnóstico da MV Consulting (28 relatórios)','Em paralelo','Virtual'],
+ ['2026-12-08','','Integração Cinpal (SSMA e Compliance)','2 h','Presencial'],
+ ['2026-12-08','','Contextualização do projeto','6 h','Presencial'],
+ ['2026-12-10','','Apresentação das ferramentas (SharePoint, Teams, Viva Engage e Planner)','2 h','Virtual'],
+ ['2026-12-14','','Fit cultural (valores Cinpal e Visão 2030), pela manhã','1 h','Presencial'],
+ ['2026-12-14','','Entendimento dos processos (time SAP, gerentes e ativadores), pela manhã','4 h','Presencial'],
+ ['2026-12-14','','Integração time + NTT, à tarde: "Deixa eu te conhecer, além do crachá?"','4 h','Presencial'],
+ ['2026-12-17','','Treinamento peça acabada','1 h','Presencial'],
+ ['2026-12-17','','Visita às plantas 02 e 03 (manhã) e à Planta 01 (tarde)','8 h','Presencial'],
+ ['2026-12-21','2027-01-10','Férias coletivas','—','Férias coletivas'],
+ ['2027-01-18','','Apresentação da governança (estrutura, papéis e responsabilidades, rituais e rotinas)','2 h','Presencial']];
 const EV_TIPO={onb:'Onboarding',soft:'Soft skill',pausa:'Pausa',marco:'Marco'};
+function onbHTML(d,now,dm){
+  const L=ONBOARDING.filter(o=>new Date(d(o[1]||o[0]).getTime()+864e5)>now); if(!L.length) return '';
+  const cls=t=>t==='Presencial'?'pres':t==='Virtual'?'virt':'ferias';
+  return `<details class="ev-sub"><summary>Ver as ${L.length} atividades que faltam no onboarding</summary><ol>${L.map(o=>`<li><span class="es-d">${dm(o[0])}${o[1]?' a '+dm(o[1]):''}</span><span class="es-t">${esc(o[2])}</span><span class="es-h">${esc(o[3])}</span><span class="es-m ${cls(o[4])}">${esc(o[4])}</span></li>`).join('')}</ol></details>`;
+}
 function eventosHTML(fase){
   const d=x=>new Date(x+'T00:00:00-03:00'), now=new Date(), hoje=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const ini=fase?d(fase[1]):null, fim=fase?new Date(d(fase[2]).getTime()+864e5):null;
@@ -639,7 +663,8 @@ function eventosHTML(fase){
   const DS=['dom','seg','ter','qua','qui','sex','sáb'], dm=x=>x.slice(8,10)+'/'+x.slice(5,7);
   return `<div class="ev" id="evBox"${state.evOpen?'':' hidden'}><h3>Próximos eventos${fase?' da fase '+esc(fase[0]):''}</h3><ol class="ev-l">${L.map(e=>{ const a=d(e[0]); const dias=Math.round((a-hoje)/864e5);
     const quando=e[1]&&a<=now?'em andamento':dias<=0?'hoje':dias===1?'amanhã':`em ${dias} dias`;
-    return `<li class="ev-${e[4]}"><span class="ev-d"><b>${dm(e[0])}</b><small>${e[1]?'a '+dm(e[1]):DS[a.getDay()]}</small></span><span class="ev-t"><b>${esc(e[2])}</b><small>${esc(e[3])}</small></span><span class="ev-q"><span class="ev-k">${EV_TIPO[e[4]]}</span>${quando}</span></li>`;}).join('')}</ol>
+    const sub=e[4]==='onb'?onbHTML(d,now,dm):'';
+    return `<li class="ev-${e[4]}${sub?' ev-has':''}"><span class="ev-d"><b>${dm(e[0])}</b><small>${e[1]?'a '+dm(e[1]):DS[a.getDay()]}</small></span><span class="ev-t"><b>${esc(e[2])}</b><small>${esc(e[3])}</small></span><span class="ev-q"><span class="ev-k">${EV_TIPO[e[4]]}</span>${quando}</span>${sub}</li>`;}).join('')}</ol>
   <p class="note">Datas do alinhamento do time de 04/12/2026. Os eventos somem da lista conforme passam.</p></div>`;
 }
 /* botão magnético: só na fase em que estamos; abre e fecha os próximos eventos */
