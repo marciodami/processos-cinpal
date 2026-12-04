@@ -116,6 +116,15 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .crono{display:flex;flex-direction:column;gap:14px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
 .crono-h h2{margin:0 0 4px;font-size:22px}.crono-h .note{margin:0}
 .crono-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ev{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px}.ev h3{margin:0;font-size:17px}.ev .note{margin:0}
+.ev-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ev-l li{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);border-left:4px solid var(--steel,#56636F)}
+.ev-l li.ev-marco{border-left-color:var(--accent)}.ev-l li.ev-soft{border-left-color:#6FA8DC}.ev-l li.ev-pausa{border-left-color:#B5BCC3}.ev-l li.ev-onb{border-left-color:#1DB97F}
+.ev-d{display:flex;flex-direction:column;align-items:center;line-height:1.1}.ev-d b{font:700 17px var(--f-display);font-variant-numeric:tabular-nums}.ev-d small{font-size:11.5px;color:var(--muted)}
+.ev-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ev-t b{font-weight:600;font-size:14.5px}.ev-t small{font-size:12.5px;color:var(--soft)}
+.ev-q{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.ev-k{font:700 10.5px/1 var(--f-body);letter-spacing:.8px;text-transform:uppercase;padding:4px 7px;border-radius:5px;background:var(--muted-tint);color:var(--soft)}
+@media (max-width:600px){.ev-l li{grid-template-columns:52px 1fr;gap:10px}.ev-q{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
 .cn-k{font:700 11.5px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:#fff;background:var(--brand-grad);padding:6px 9px;border-radius:6px}
 .cn-f{display:inline-flex;align-items:center;gap:7px;font-weight:700}.cn-f i,.g-lab i{width:11px;height:11px;border-radius:3px;flex:none}
 .cn-f small{font-weight:500;color:var(--soft)}.cn-next{color:var(--soft);font-size:14px}.cn-next b{color:var(--ink)}
@@ -592,6 +601,35 @@ const p2=n=>String(n).padStart(2,'0');
 setInterval(()=>{ const D=document.getElementById('glD'); if(!D) return; const t=goliveParts(); if(!t){ route(); return; }
   D.textContent=t.d; document.getElementById('glH').textContent=p2(t.h); document.getElementById('glM').textContent=p2(t.m); document.getElementById('glS').textContent=p2(t.s); },1000);
 const FASES=[['Prepare','2026-11-30','2027-02-07','#6B7178'],['Freezing','2026-12-21','2027-01-15','#B5BCC3'],['Explore','2027-02-08','2027-04-30','#56636F'],['Realize (sprints)','2027-05-03','2027-08-20','#34465A'],['SIT 1','2027-08-23','2027-09-17','#1DB97F'],['SIT 2','2027-09-20','2027-10-15','#1DB97F'],['UAT','2027-10-18','2027-11-05','#12855A'],['Treinamento','2027-11-08','2027-12-03','#6FA8DC'],['Cutover','2027-12-06','2027-12-31','#B3262D'],['Hypercare','2028-01-03','2028-02-04','#E8232A'],['1º fechamento','2028-01-31','2028-02-04','#E68A2E'],['2º fechamento','2028-02-08','2028-03-10','#E68A2E']];
+/* próximos eventos da Prepare (alinhamento do time de 04/12/2026) */
+const EVENTOS=[
+ ['2026-12-08','','Onboarding NTT: integração Cinpal e contextualização do projeto','SSMA e Compliance (2 h) e contexto do projeto (6 h)','onb'],
+ ['2026-12-10','','Onboarding NTT: apresentação das ferramentas','SharePoint, Teams, Viva Engage e Planner (2 h)','onb'],
+ ['2026-12-11','','Soft skill: kickoff com os key users','Apresentação do pré-trabalho do Módulo 1 (3 h on-line)','soft'],
+ ['2026-12-14','','Onboarding NTT: fit cultural, processos e integração do time','Valores Cinpal e Visão 2030, entendimento dos processos com time SAP, gerentes e ativadores, integração time + NTT','onb'],
+ ['2026-12-16','','Soft skill: Módulo 1 + Desafio 1','6 h presencial','soft'],
+ ['2026-12-17','','Onboarding NTT: treinamento peça acabada e visita às plantas','Plantas 02 e 03 pela manhã, Planta 01 à tarde','onb'],
+ ['2026-12-21','2027-01-10','Férias coletivas de key users e consultores','Freezing do projeto vai até 15/01/2027','pausa'],
+ ['2027-01-14','','Soft skill: Mentoria 1 + pré-trabalho do Módulo 2','3 h on-line','soft'],
+ ['2027-01-15','','Soft skill: Módulo 2 + Desafio 2','6 h presencial','soft'],
+ ['2027-01-18','','Apresentação da governança','Estrutura, papéis e responsabilidades, rituais e rotinas (2 h)','onb'],
+ ['2027-01-19','','Kick-off do projeto','Cialgas II, cerca de 170 pessoas','marco'],
+ ['2027-01-20','','Soft skill: Mentoria 2 + pré-trabalho do Módulo 3','3 h on-line','soft'],
+ ['2027-01-22','','Soft skill: Módulo 3 + Desafio 3','6 h presencial','soft'],
+ ['2027-02-05','','Quality Gate 1','Fecha a fase Prepare','marco'],
+ ['2027-02-08','','Início do Explore (workshops fit-to-standard)','Soft skill: Mentoria 3 + pré-trabalho do Módulo 4 (3 h on-line)','marco'],
+ ['2027-02-10','','Soft skill: Módulo 4 + Desafio 4','6 h presencial','soft'],
+ ['2027-02-15','','Soft skill: Mentoria 4','1 h on-line','soft']];
+const EV_TIPO={onb:'Onboarding',soft:'Soft skill',pausa:'Pausa',marco:'Marco'};
+function eventosHTML(){
+  const d=x=>new Date(x+'T00:00:00-03:00'), now=new Date(), hoje=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const L=EVENTOS.filter(e=>new Date(d(e[1]||e[0]).getTime()+864e5)>now).slice(0,6); if(!L.length) return '';
+  const DS=['dom','seg','ter','qua','qui','sex','sáb'], dm=x=>x.slice(8,10)+'/'+x.slice(5,7);
+  return `<div class="ev"><h3>Próximos eventos</h3><ol class="ev-l">${L.map(e=>{ const a=d(e[0]); const dias=Math.round((a-hoje)/864e5);
+    const quando=e[1]&&a<=now?'em andamento':dias<=0?'hoje':dias===1?'amanhã':`em ${dias} dias`;
+    return `<li class="ev-${e[4]}"><span class="ev-d"><b>${dm(e[0])}</b><small>${e[1]?'a '+dm(e[1]):DS[a.getDay()]}</small></span><span class="ev-t"><b>${esc(e[2])}</b><small>${esc(e[3])}</small></span><span class="ev-q"><span class="ev-k">${EV_TIPO[e[4]]}</span>${quando}</span></li>`;}).join('')}</ol>
+  <p class="note">Datas do alinhamento do time de 04/12/2026. Os eventos somem da lista conforme passam.</p></div>`;
+}
 function cronoHTML(){
   const d=x=>new Date(x+'T00:00:00-03:00'), A=d('2026-11-01'), B=d('2028-04-01'), span=B-A, pct=x=>Math.max(0,Math.min(100,(x-A)/span*100));
   const fmt=x=>x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(2,4);
@@ -601,7 +639,7 @@ function cronoHTML(){
   const anos=[[2026,2],[2027,12],[2028,3]];
   const diasProx=prox?Math.ceil((d(prox[1])-now)/864e5):0;
   return `<section class="crono" aria-label="Macrocronograma do projeto SAP">
-  <div class="crono-h"><h2>Macrocronograma SAP</h2><p class="note">Início do projeto com a NTT em 16/11/2026 · go-live em 03/01/2028. Datas de treinamento e fechamentos são aproximadas.</p></div>
+  <div class="crono-h"><h2>Macrocronograma SAP</h2><p class="note">Início do projeto com a NTT em 16/11/2026 · go-live em 03/01/2028 · alinhamento do time de 04/12/2026. Datas de treinamento e fechamentos são aproximadas.</p></div>
   <div class="crono-now">${atuais.length?`<span class="cn-k">Estamos aqui</span>${atuais.map(f=>`<span class="cn-f"><i style="background:${f[3]}"></i>${esc(f[0])} <small>até ${fmt(f[2])}</small></span>`).join('')}`:''}${prox?`<span class="cn-next">Próxima etapa: <b>${esc(prox[0])}</b> em ${diasProx} dia${diasProx===1?'':'s'} (${fmt(prox[1])})</span>`:''}</div>
   <div class="gantt-wrap"><div class="gantt">
     <div class="g-lab g-head"></div><div class="g-anos">${anos.map(([y,n])=>`<span style="flex:${n}">${y}</span>`).join('')}</div>
@@ -610,7 +648,7 @@ function cronoHTML(){
       return `<div class="g-lab${on?' on':''}"><i style="background:${f[3]}"></i><span class="g-nm">${esc(f[0])}</span><small class="g-d">${fmt(f[1])} – ${fmt(f[2])}</small></div><div class="g-row"><div class="g-bar${on?' on':''}" style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${f[3]}" title="${esc(f[0])}: ${fmt(f[1])} a ${fmt(f[2])}"></div></div>`;}).join('')}
     <div class="g-lines" aria-hidden="true">${meses.map((_,i)=>`<span style="left:${i/meses.length*100}%"></span>`).join('')}
       <b class="g-today" style="left:${pct(now)}%"><em>Hoje</em></b><b class="g-gl" style="left:${pct(d('2028-01-03'))}%"><em>Go-live 03/01/28</em></b></div>
-  </div></div></section>`;
+  </div></div>${eventosHTML()}</section>`;
 }
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
