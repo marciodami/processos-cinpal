@@ -129,7 +129,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .cn-f{display:inline-flex;align-items:center;gap:7px;font-weight:700}.cn-f i,.g-lab i{width:11px;height:11px;border-radius:3px;flex:none}
 .cn-f small{font-weight:500;color:var(--soft)}.cn-next{color:var(--soft);font-size:14px}.cn-next b{color:var(--ink)}
 .gantt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.gantt{position:relative;display:grid;grid-template-columns:270px 1fr;min-width:900px;font-size:13px}
+.gantt{position:relative;display:grid;grid-template-columns:300px 1fr;min-width:900px;font-size:13px}
 .g-nm{min-width:0}.g-d{margin-left:auto;font:500 11px var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .g-head{font-weight:700;color:var(--soft)}
 .g-anos,.g-meses{display:flex;border-bottom:1px solid var(--line)}
@@ -137,11 +137,21 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .g-meses span{flex:1;text-align:center;font-size:11.5px;color:var(--soft);padding:4px 0}
 .g-lab{display:flex;align-items:center;gap:8px;padding:0 8px;height:34px;border-bottom:1px solid var(--line2);font-weight:600;white-space:nowrap}
 .g-lab.on{color:var(--accent-ink)}
+.g-mag{width:100%;margin:0;border:0;border-bottom:1px solid var(--line2);background:transparent;color:var(--accent-ink);font:inherit;font-weight:700;text-align:left;cursor:pointer;border-radius:0}
+.g-mag-in{display:inline-flex;align-items:center;gap:8px;min-width:0;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.g-mag.mov .g-mag-in{transition:transform .12s ease-out}
+.g-mag .g-nm{flex:none}
+.g-mag-tag{flex:none;font:700 9.5px/1 var(--f-body);letter-spacing:.4px;text-transform:uppercase;color:#fff;background:var(--brand-grad);padding:3px 6px;border-radius:999px;box-shadow:0 0 0 0 rgba(232,97,26,.45);animation:gpulse 2.4s ease-out infinite}
+.g-mag:hover .g-mag-tag,.g-mag:focus-visible .g-mag-tag{animation:none;box-shadow:0 0 0 3px rgba(232,97,26,.25)}
+.g-mag:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(232,97,26,.45)}70%{box-shadow:0 0 0 7px rgba(232,97,26,0)}100%{box-shadow:0 0 0 0 rgba(232,97,26,0)}}
+@media (prefers-reduced-motion: reduce){.g-mag-tag{animation:none}.g-mag-in{transition:none}}
+@media (max-width:860px){.g-mag-in{gap:6px}.g-mag-tag{font-size:0;padding:0;width:9px;height:9px}}
 .g-row{position:relative;height:34px;border-bottom:1px solid var(--line2)}
 .g-bar{position:absolute;top:8px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .g-bar.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
 .g-dt{position:absolute;top:8px;z-index:3;background:var(--panel);padding:1px 4px;border-radius:4px;font:600 11.5px var(--f-body);color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
-.g-lines{position:absolute;top:0;bottom:0;left:270px;right:0;pointer-events:none;z-index:0}
+.g-lines{position:absolute;top:0;bottom:0;left:300px;right:0;pointer-events:none;z-index:0}
 .g-row,.g-lab{position:relative;z-index:1}
 .g-lines span{position:absolute;top:44px;bottom:0;border-left:1px dashed var(--line2)}
 .g-today,.g-gl{position:absolute;top:44px;bottom:22px;border-left:2px solid var(--accent);z-index:2}
@@ -621,14 +631,25 @@ const EVENTOS=[
  ['2027-02-10','','Soft skill: Módulo 4 + Desafio 4','6 h presencial','soft'],
  ['2027-02-15','','Soft skill: Mentoria 4','1 h on-line','soft']];
 const EV_TIPO={onb:'Onboarding',soft:'Soft skill',pausa:'Pausa',marco:'Marco'};
-function eventosHTML(){
+function eventosHTML(fase){
   const d=x=>new Date(x+'T00:00:00-03:00'), now=new Date(), hoje=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const L=EVENTOS.filter(e=>new Date(d(e[1]||e[0]).getTime()+864e5)>now).slice(0,6); if(!L.length) return '';
+  const ini=fase?d(fase[1]):null, fim=fase?new Date(d(fase[2]).getTime()+864e5):null;
+  const L=EVENTOS.filter(e=>new Date(d(e[1]||e[0]).getTime()+864e5)>now&&(!fase||(d(e[0])>=ini&&d(e[0])<fim)));
+  if(!L.length) return `<div class="ev" id="evBox"${state.evOpen?'':' hidden'}><h3>Próximos eventos${fase?' da fase '+esc(fase[0]):''}</h3><p class="note">Os eventos desta fase entram aqui a cada novo alinhamento do time.</p></div>`;
   const DS=['dom','seg','ter','qua','qui','sex','sáb'], dm=x=>x.slice(8,10)+'/'+x.slice(5,7);
-  return `<div class="ev"><h3>Próximos eventos</h3><ol class="ev-l">${L.map(e=>{ const a=d(e[0]); const dias=Math.round((a-hoje)/864e5);
+  return `<div class="ev" id="evBox"${state.evOpen?'':' hidden'}><h3>Próximos eventos${fase?' da fase '+esc(fase[0]):''}</h3><ol class="ev-l">${L.map(e=>{ const a=d(e[0]); const dias=Math.round((a-hoje)/864e5);
     const quando=e[1]&&a<=now?'em andamento':dias<=0?'hoje':dias===1?'amanhã':`em ${dias} dias`;
     return `<li class="ev-${e[4]}"><span class="ev-d"><b>${dm(e[0])}</b><small>${e[1]?'a '+dm(e[1]):DS[a.getDay()]}</small></span><span class="ev-t"><b>${esc(e[2])}</b><small>${esc(e[3])}</small></span><span class="ev-q"><span class="ev-k">${EV_TIPO[e[4]]}</span>${quando}</span></li>`;}).join('')}</ol>
   <p class="note">Datas do alinhamento do time de 04/12/2026. Os eventos somem da lista conforme passam.</p></div>`;
+}
+/* botão magnético: só na fase em que estamos; abre e fecha os próximos eventos */
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-evbtn]'); if(!b) return; state.evOpen=!state.evOpen;
+  const box=document.getElementById('evBox'); if(box) box.hidden=!state.evOpen; b.setAttribute('aria-expanded',String(state.evOpen)); const t=b.querySelector('.g-mag-tag'); if(t) t.textContent='Eventos '+(state.evOpen?'▴':'▾');
+  if(state.evOpen&&box) box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}); });
+if(matchMedia('(pointer: fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.addEventListener('pointermove',e=>{ const b=e.target.closest&&e.target.closest('.g-mag'); document.querySelectorAll('.g-mag.mov').forEach(x=>{ if(x!==b){ x.classList.remove('mov'); x.querySelector('.g-mag-in').style.transform=''; } }); if(!b) return;
+    const r=b.getBoundingClientRect(), dx=(e.clientX-(r.left+r.width/2))/r.width, dy=(e.clientY-(r.top+r.height/2))/r.height;
+    b.classList.add('mov'); b.querySelector('.g-mag-in').style.transform=`translate(${(dx*10).toFixed(1)}px,${(dy*6).toFixed(1)}px)`; });
 }
 function cronoHTML(){
   const d=x=>new Date(x+'T00:00:00-03:00'), A=d('2026-11-01'), B=d('2028-04-01'), span=B-A, pct=x=>Math.max(0,Math.min(100,(x-A)/span*100));
@@ -638,6 +659,7 @@ function cronoHTML(){
   const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const anos=[[2026,2],[2027,12],[2028,3]];
   const diasProx=prox?Math.ceil((d(prox[1])-now)/864e5):0;
+  const mag=atuais[0]||null;
   return `<section class="crono" aria-label="Macrocronograma do projeto SAP">
   <div class="crono-h"><h2>Macrocronograma SAP</h2><p class="note">Início do projeto com a NTT em 16/11/2026 · go-live em 03/01/2028 · alinhamento do time de 04/12/2026. Datas de treinamento e fechamentos são aproximadas.</p></div>
   <div class="crono-now">${atuais.length?`<span class="cn-k">Estamos aqui</span>${atuais.map(f=>`<span class="cn-f"><i style="background:${f[3]}"></i>${esc(f[0])} <small>até ${fmt(f[2])}</small></span>`).join('')}`:''}${prox?`<span class="cn-next">Próxima etapa: <b>${esc(prox[0])}</b> em ${diasProx} dia${diasProx===1?'':'s'} (${fmt(prox[1])})</span>`:''}</div>
@@ -645,10 +667,12 @@ function cronoHTML(){
     <div class="g-lab g-head"></div><div class="g-anos">${anos.map(([y,n])=>`<span style="flex:${n}">${y}</span>`).join('')}</div>
     <div class="g-lab g-head">Fase</div><div class="g-meses">${meses.map(([y,m])=>`<span>${MN[m]}</span>`).join('')}</div>
     ${FASES.map(f=>{ const a=pct(d(f[1])), b=pct(new Date(d(f[2]).getTime()+864e5)); const on=atuais.includes(f);
-      return `<div class="g-lab${on?' on':''}"><i style="background:${f[3]}"></i><span class="g-nm">${esc(f[0])}</span><small class="g-d">${fmt(f[1])} – ${fmt(f[2])}</small></div><div class="g-row"><div class="g-bar${on?' on':''}" style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${f[3]}" title="${esc(f[0])}: ${fmt(f[1])} a ${fmt(f[2])}"></div></div>`;}).join('')}
+      const lab=f===mag?`<button type="button" class="g-lab on g-mag" data-evbtn aria-expanded="${!!state.evOpen}" aria-controls="evBox" title="Ver os próximos eventos da fase ${esc(f[0])}"><span class="g-mag-in"><i style="background:${f[3]}"></i><span class="g-nm">${esc(f[0])}</span><span class="g-mag-tag">Eventos ${state.evOpen?'▴':'▾'}</span></span><small class="g-d">${fmt(f[1])} – ${fmt(f[2])}</small></button>`
+        :`<div class="g-lab${on?' on':''}"><i style="background:${f[3]}"></i><span class="g-nm">${esc(f[0])}</span><small class="g-d">${fmt(f[1])} – ${fmt(f[2])}</small></div>`;
+      return `${lab}<div class="g-row"><div class="g-bar${on?' on':''}" style="left:${a}%;width:${Math.max(.6,b-a)}%;background:${f[3]}" title="${esc(f[0])}: ${fmt(f[1])} a ${fmt(f[2])}"></div></div>`;}).join('')}
     <div class="g-lines" aria-hidden="true">${meses.map((_,i)=>`<span style="left:${i/meses.length*100}%"></span>`).join('')}
       <b class="g-today" style="left:${pct(now)}%"><em>Hoje</em></b><b class="g-gl" style="left:${pct(d('2028-01-03'))}%"><em>Go-live 03/01/28</em></b></div>
-  </div></div>${eventosHTML()}</section>`;
+  </div></div>${mag?eventosHTML(mag):''}</section>`;
 }
 function home(){
   const flows=DATA.reduce((a,p)=>a+nFlows(p),0), withContent=DATA.filter(p=>!p.pendente).length;
