@@ -184,6 +184,9 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .ev-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ev-t b{font-weight:600;font-size:14.5px}.ev-t small{font-size:12.5px;color:var(--soft)}
 .ev-q{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12.5px;color:var(--soft);white-space:nowrap}
 .ev-l li.ev-has{grid-template-rows:auto auto}
+.ev-l li.ev-mes{display:flex;align-items:center;gap:12px;padding:14px 2px 2px;border:0;background:none;border-radius:0;font:700 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.ev-l li.ev-mes:first-child{padding-top:0}
+.ev-l li.ev-mes::after{content:'';flex:1;height:1px;background:var(--line)}
 .ev-sub{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:8px}
 .ev-sub summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent-ink)}
 .ev-sub ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
@@ -815,9 +818,11 @@ function eventosHTML(fase){
   if(!L.length) return `<div class="ev" id="evBox"${state.evOpen?'':' hidden'}><h3>Próximos eventos${fase?' da fase '+esc(fase[0]):''}</h3><p class="note">Os eventos desta fase entram aqui a cada novo alinhamento do time.</p></div>`;
   const DS=['dom','seg','ter','qua','qui','sex','sáb'], dm=x=>x.slice(8,10)+'/'+x.slice(5,7);
   return `<div class="ev" id="evBox"${state.evOpen?'':' hidden'}><h3>Próximos eventos${fase?' da fase '+esc(fase[0]):''}</h3><ol class="ev-l">${L.map(e=>{ const a=d(e[0]); const dias=Math.round((a-hoje)/864e5);
+    const MS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const gk=e[1]&&a<=now?'Em andamento':MS[a.getMonth()]+' de '+a.getFullYear(); const sep=gk!==L.__g?`<li class="ev-mes" role="presentation"><span>${gk}</span></li>`:''; L.__g=gk;
     const quando=e[1]&&a<=now?'em andamento':dias<=0?'hoje':dias===1?'amanhã':`em ${dias} dias`;
     const sub=e[4]==='onb'?onbHTML(d,now,dm):'';
-    return `<li class="ev-${e[4]}${sub?' ev-has':''}"><span class="ev-d"><b>${dm(e[0])}</b><small>${e[1]?'a '+dm(e[1]):DS[a.getDay()]}</small></span><span class="ev-t"><b>${esc(e[2])}</b><small>${esc(e[3])}</small></span><span class="ev-q"><span class="ev-k">${EV_TIPO[e[4]]}</span>${quando}</span>${sub}</li>`;}).join('')}</ol>
+    return sep+`<li class="ev-${e[4]}${sub?' ev-has':''}"><span class="ev-d"><b>${dm(e[0])}</b><small>${e[1]?'a '+dm(e[1]):DS[a.getDay()]}</small></span><span class="ev-t"><b>${esc(e[2])}</b><small>${esc(e[3])}</small></span><span class="ev-q"><span class="ev-k">${EV_TIPO[e[4]]}</span>${quando}</span>${sub}</li>`;}).join('')}</ol>
   <p class="note">Datas do alinhamento do time de 04/12/2026. Os eventos somem da lista conforme passam.</p></div>`;
 }
 /* botão magnético: só na fase em que estamos; abre e fecha os próximos eventos */
