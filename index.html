@@ -314,7 +314,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .modc .sig{font:700 12px/1 var(--f-mono);color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:6px 8px;border-radius:6px}
 .modc .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 0 4px;text-align:center}
 .modc .num{font:800 64px/1 var(--f-display);letter-spacing:-1px;font-variant-numeric:tabular-nums}
-.modc .mid small{font:500 13px var(--f-body);color:var(--soft);margin-bottom:8px}
+.modc .mid .yrs{margin-top:10px}
 .modc .yrs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.modc{padding:14px 12px}.modc .top{flex-direction:column;align-items:flex-start;gap:6px;min-height:72px}.modc .top h3{font-size:15px}.modc .num{font-size:44px}}
 .area-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -776,7 +776,7 @@ function home(){
   <h2 style="margin:6px 0 -4px">Módulos</h2>
   <div class="mods">${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
     const n26=mp.filter(p=>p.ano===2026).length, n25=mp.filter(p=>p.ano===2025).length; const ar=m.areas.filter(a=>mp.some(p=>p.grupo===a));
-    return `<a class="modc" href="#${modId(m)}" ${sigSt(m.sigla)} title="${esc(ar.join(' · '))}" aria-label="${esc(m.nome)}: ${mp.length} processo${mp.length===1?'':'s'}"><div class="top"><span class="sig">${esc(m.sigla)}</span><h3>${esc(m.nome)}</h3></div><div class="mid"><div class="num">${mp.length}</div><small>processo${mp.length===1?'':'s'}</small><div class="yrs">${n26?`<span class="yr y2026">2026 · ${n26}</span>`:''}${n25?`<span class="yr y2025">2025 · ${n25}</span>`:''}</div></div></a>`;}).join('')}</div>
+    return `<a class="modc" href="#${modId(m)}" ${sigSt(m.sigla)} title="${esc(ar.join(' · '))}" aria-label="${esc(m.nome)}: ${mp.length} processo${mp.length===1?'':'s'}"><div class="top"><span class="sig">${esc(m.sigla)}</span><h3>${esc(m.nome)}</h3></div><div class="mid"><div class="num">${mp.length}</div><div class="yrs">${n26?`<span class="yr y2026">2026 · ${n26}</span>`:''}${n25?`<span class="yr y2025">2025 · ${n25}</span>`:''}</div></div></a>`;}).join('')}</div>
   ${goliveHTML()}
   ${cronoHTML()}
   <p class="note">O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). A bolinha amarela indica que falta alguma parte no mapeamento (fluxo, regras, RACI, SIPOC ou dados) e a vermelha, que faltam todas. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.</p>`;
