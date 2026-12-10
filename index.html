@@ -392,7 +392,7 @@ details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
 .pie-wrap svg{width:230px;height:230px}
 .pie-wrap svg a path{transition:transform .15s,opacity .15s;transform-origin:110px 110px;cursor:pointer}
 .pie-wrap svg a:hover path,.pie-wrap svg a:focus path{transform:scale(1.04)}
-.pie-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;width:100%;max-width:400px}
+.pie-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;width:100%;max-width:440px}
 .pie-leg.esq{justify-self:end}.pie-leg.dir{justify-self:start}
 .pie-leg a{display:grid;grid-template-columns:12px minmax(0,1fr) 34px 40px;align-items:center;column-gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;color:inherit;font-size:14.5px}
 .pie-leg a:hover,.pie-leg a:focus-visible,.pie-leg a.on{background:var(--accent-tint)}
@@ -765,7 +765,7 @@ function pctInt(ns){ const t=ns.reduce((a,b)=>a+b,0)||1, raw=ns.map(n=>100*n/t),
   sec.querySelectorAll('.on').forEach(x=>x.classList.remove('on')); sec.classList.toggle('hov',!!a); if(a) sec.querySelectorAll('[data-pm="'+a.dataset.pm+'"]').forEach(x=>x.classList.add('on')); }));
 function modPie(){
   const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)).length,c:modCor(m.sigla,k)})).filter(r=>r.n).sort((a,b)=>b.n-a.n||a.m.nome.localeCompare(b.m.nome,'pt'));
-  const tot=rows.reduce((a,r)=>a+r.n,0); if(!tot) return ''; const pc=pctInt(rows.map(r=>r.n)), max=rows[0].n, nm=r=>MOD_CURTO[r.m.sigla]||r.m.nome;
+  const tot=rows.reduce((a,r)=>a+r.n,0); if(!tot) return ''; const pc=pctInt(rows.map(r=>r.n)), max=rows[0].n, nm=r=>r.m.nome;
   let ang=-Math.PI/2; const R=104,C=110;
   const slices=rows.map((r,i)=>{const a0=ang, a1=ang+2*Math.PI*r.n/tot; ang=a1;
     const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
