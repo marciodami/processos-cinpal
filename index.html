@@ -1143,7 +1143,7 @@ function route(){
 let EST=null, estLoading=false;
 fetch('estruturantes.json').then(r=>r.json()).then(j=>{ if(!EST) EST=j; const c=document.getElementById('estCnt'); if(c) c.textContent=Object.values(j).reduce((a,m)=>a+m.P.length,0); }).catch(()=>{});
 const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras e estoques',SD:'Vendas','FI/CO':'Finanças e controladoria',GRC:'GRC',TI:'TI'};
-const EST_COR=['#2F5D7C','#4E8FB8','#E8611A','#5E9E7E'];
+const EST_COR=['#7B5CC4','#2E9BD6','#E8611A','#3FA66B'];
 const estSt=m=>{ try{ return JSON.parse(localStorage.getItem('est-'+m)||'{}'); }catch(e){ return {}; } };
 let estSel={}, estFilt={};
 function estPage(mod){
