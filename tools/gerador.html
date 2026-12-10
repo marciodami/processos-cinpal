@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de processos · Processos Cinpal</title>
+<link rel="icon" type="image/png" href="../img/marca/simbolo-180.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#FBF2EA;--panel:#FFFCF8;--ink:#1E252C;--soft:#46505A;--muted:#7A848E;--line:#EADCCF;--accent:#E8611A;--accent-ink:#B8470D;--accent-tint:#FCE6D8;--ok:#1F8A5B;--bad:#C0392B;
+  --f-display:'Archivo',system-ui,sans-serif;--f-body:'IBM Plex Sans',system-ui,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:18px}
+h1{font:800 30px/1.15 var(--f-display);margin:0}
+h2{font:700 18px/1.3 var(--f-display);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px var(--f-mono)}
+.eyebrow{font:600 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 6px}
+.note{color:var(--soft);font-size:13.5px;margin:4px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 16px}
+label.fld{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13.5px}
+label.fld small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;border:2px dashed var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:center}
+.drop:hover,.drop.over{border-color:var(--accent)}
+.drop input{display:none}
+.drop .ico{font:700 12px var(--f-mono);background:var(--accent);color:#fff;padding:4px 8px;border-radius:6px}
+.drop span{color:var(--muted);font-size:13px}
+.btn{font:600 14px var(--f-body);padding:9px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.sm{padding:5px 12px;font-size:13px;box-shadow:0 2px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.found{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:10px 0 0}
+.found li{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.found li.on{background:#E7F4EC;border-color:#BFE2CE;color:var(--ok)}
+.chkl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.chkl label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.chkl small{display:block;color:var(--muted)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumbs figure{margin:0;width:120px}
+.thumbs img{width:120px;height:80px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:#fff}
+.thumbs figcaption{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{font-size:14px;color:var(--soft);min-height:1.4em;margin:0}
+.status.err{color:var(--bad)}
+.sap{background:var(--accent-tint);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tag{font:600 11px var(--f-mono);padding:3px 7px;border-radius:5px;background:var(--accent-tint);color:var(--accent-ink)}
+.tag.del{background:#FBE3E0;color:var(--bad)}
+.hidden{display:none!important}
+ol.passos{margin:6px 0 0;padding-left:20px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">Processos Cinpal · ferramenta interna</p>
+  <h1>Gerador de processos</h1>
+  <p class="note">Monta ou atualiza um processo a partir da planilha de mapeamento AS-IS (.xlsx) e do fluxo do Bizagi (.bpm), do mesmo jeito que o site foi construído. Tudo roda neste navegador: nenhum arquivo sai do computador. No fim, você baixa um pacote com o <code>data.json</code> novo e as imagens, e copia por cima da pasta do site.</p>
+</header>
+
+<section class="card" id="secBase">
+  <h2><span class="num">0</span>Base atual do site</h2>
+  <p class="status" id="baseSt">Carregando o data.json do site…</p>
+  <div id="baseManual" class="hidden">
+    <p class="note">Não foi possível ler os arquivos do site automaticamente (isso acontece quando esta página é aberta direto do disco). Escolha o <code>data.json</code> e o <code>sap_kb.json</code> da pasta do site:</p>
+    <div class="row"><label class="drop" style="flex:1"><span class="ico">JSON</span><b>data.json</b><input type="file" accept=".json" id="inData"></label>
+    <label class="drop" style="flex:1"><span class="ico">JSON</span><b>sap_kb.json</b><input type="file" accept=".json" id="inKB"></label></div>
+  </div>
+</section>
+
+<section class="card hidden" id="secProc">
+  <h2><span class="num">1</span>Qual processo?</h2>
+  <div class="grid2">
+    <label class="fld">O que fazer<select id="fAcao"><option value="novo">Cadastrar um processo novo</option><option value="atualizar">Atualizar um processo que já está no site</option><option value="remover">Remover um processo do site</option></select></label>
+    <label class="fld hidden" id="wrapExist">Processo do site<select id="fExist"></select></label>
+  </div>
+</section>
+
+<div id="editorBox" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+<section class="card">
+  <h2><span class="num">2</span>Planilha de mapeamento</h2>
+  <p class="note">O .xlsx do mapeamento AS-IS (modelo da Cinpal). São lidos: conceito, armazenamento, regras de negócio, RACI, SIPOC, a tradução dos campos (aba Tabelas AS IS), os prints das abas Dados e a imagem do fluxo colada na planilha.</p>
+  <label class="drop" id="dropXL"><span class="ico">XLSX</span><b id="xlNome">Arraste a planilha aqui ou clique para escolher</b><span>Arquivo .xlsx</span><input type="file" accept=".xlsx,.xlsm" id="inXL"></label>
+  <ul class="found" id="xlFound"></ul>
+</section>
+
+<section class="card">
+  <h2><span class="num">3</span>Fluxo do Bizagi</h2>
+  <p class="note">Um ou mais arquivos .bpm. Cada diagrama (pool) vira um fluxo navegável. Marque só os que são deste processo. Sem Bizagi, o site usa a imagem do fluxo colada na planilha ou a imagem enviada abaixo.</p>
+  <label class="drop" id="dropBPM"><span class="ico">BPM</span><b id="bpmNome">Arraste os arquivos .bpm aqui ou clique para escolher</b><span>Pode enviar vários</span><input type="file" accept=".bpm" multiple id="inBPM"></label>
+  <div class="chkl" id="bpmList"></div>
+  <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Enviar imagem do fluxo (PNG/JPG)</summary>
+    <label class="drop" style="margin-top:8px"><span class="ico">IMG</span><b>Imagem do fluxo</b><span>Usada só quando não há fluxo do Bizagi</span><input type="file" accept="image/*" multiple id="inFluxo"></label>
+    <div class="thumbs" id="fluxoThumbs"></div></details>
+</section>
+
+<section class="card">
+  <h2><span class="num">4</span>Dados do processo</h2>
+  <div class="grid2">
+    <label class="fld">Nome do processo<input id="fTit" placeholder="Ex.: Inspeção de Recebimento"><small>Iniciais maiúsculas, como os demais (norma do site).</small></label>
+    <label class="fld">Módulo SAP<select id="fMod"></select></label>
+    <label class="fld">Área<input id="fArea" list="areasL" placeholder="Ex.: Qualidade"><datalist id="areasL"></datalist><small>Agrupa os processos dentro do módulo.</small></label>
+    <label class="fld">Ano do mapeamento<input id="fAno" type="number" min="2000" max="2100"></label>
+    <label class="fld">Key user<input id="fKU"></label>
+    <label class="fld">Head responsável<input id="fHead"></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">5</span>Prints adicionais</h2>
+  <p class="note">Telas, planilhas ou etiquetas que não estão na planilha. Os das abas Dados já entram sozinhos.</p>
+  <label class="drop"><span class="ico">IMG</span><b>Arraste as imagens aqui ou clique para escolher</b><span>PNG, JPG ou WEBP</span><input type="file" accept="image/*" multiple id="inPr"></label>
+  <div class="thumbs" id="prThumbs"></div>
+</section>
+
+<section class="card">
+  <h2><span class="num">6</span>No SAP</h2>
+  <p class="note">Sugestão automática pelo padrão SAP (best practices), igual à da aba No SAP do site: escolhida pelo nome do processo, pelo conceito e pelas etapas, dentro do módulo. Pode editar o texto.</p>
+  <div class="row" style="margin-bottom:8px"><span class="note" style="margin:0">Temas da base SAP:</span><span id="sapTemas" class="note" style="margin:0"></span></div>
+  <label class="fld">Texto do resumo "No SAP"<textarea id="fSap"></textarea></label>
+  <label class="row" style="margin-top:8px;font-size:14px" id="wrapKeepSap"><input type="checkbox" id="fKeepSap" checked> Manter o texto "No SAP" que já está no site (ao atualizar)</label>
+</section>
+</div>
+
+<section class="card hidden" id="secAdd">
+  <div class="row"><button class="btn pri" id="btnAdd" type="button">Adicionar à lista de mudanças</button><p class="status" id="edSt" role="status"></p></div>
+</section>
+
+<section class="card hidden" id="secFila">
+  <h2><span class="num">7</span>Mudanças prontas para publicar</h2>
+  <table><thead><tr><th>Processo</th><th>Módulo · área</th><th>Conteúdo</th><th></th></tr></thead><tbody id="fila"></tbody></table>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="btnZip" type="button">Baixar pacote de atualização (.zip)</button><p class="status" id="zipSt" role="status"></p></div>
+  <p class="note" style="margin-top:12px"><b>Depois de baixar:</b></p>
+  <ol class="passos">
+    <li>Descompacte o pacote <b>por cima</b> da pasta do site (ele traz o <code>data.json</code> novo e as imagens em <code>img/</code>; aceite substituir).</li>
+    <li>Rode <code>python3 tools/validar.py</code> na pasta do site para conferir.</li>
+    <li>Na VM: gere o zip e publique (README, "Como publicar"). No GitHub/Cloudflare: commit e push.</li>
+  </ol>
+</section>
+</main>
+
+<script src="../vendor/exceljs.min.js"></script>
+<script src="../vendor/jszip.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODULES=[['QM','Qualidade'],['PM','Manutenção'],['PP','Produção'],['MM','Compras'],['SD','Vendas'],['FI/CO','Finanças e Controladoria'],['GRC','Riscos e Compliance'],['TI','Tecnologia da Informação']];
+let DATA=null, SAPKB=null;
+const FILA=[];              // mudanças: {acao:'salvar'|'remover', proc, imgs:[{path,blob}]}
+let ED=null;                // estado do editor atual
+
+/* ---------- base do site ---------- */
+async function base(){
+  try{ const [d,k]=await Promise.all([fetch('../data.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }),fetch('../sap_kb.json').then(r=>r.ok?r.json():null)]); DATA=d; SAPKB=k; pronto(); }
+  catch(e){ $('#baseSt').textContent='Escolha os arquivos do site abaixo.'; $('#baseManual').classList.remove('hidden');
+    const ler=f=>f.text().then(JSON.parse);
+    $('#inData').onchange=async ev=>{ try{ DATA=await ler(ev.target.files[0]); if(SAPKB||true) pronto(); }catch(x){ $('#baseSt').textContent='Esse data.json não pôde ser lido.'; } };
+    $('#inKB').onchange=async ev=>{ try{ SAPKB=await ler(ev.target.files[0]); if(DATA) pronto(); }catch(x){} }; }
+}
+function pronto(){
+  $('#baseSt').textContent=`Base carregada: ${DATA.length} processos${SAPKB?' e a base SAP':' (sem a base SAP: a sugestão "No SAP" fica desligada)'}.`;
+  $('#secProc').classList.remove('hidden');
+  $('#fMod').innerHTML=MODULES.map(([s,n])=>`<option value="${esc(s)}">${esc(s)} – ${esc(n)}</option>`).join('');
+  const lista=()=>[...DATA].sort((a,b)=>(a.modulo+a.titulo).localeCompare(b.modulo+b.titulo,'pt')).map(p=>`<option value="${esc(p.id)}">${esc(p.modulo)} · ${esc(p.titulo)}${p.ano?' ('+p.ano+')':''}</option>`).join('');
+  $('#fExist').innerHTML=lista();
+  $('#fAcao').onchange=abrir; $('#fExist').onchange=abrir; $('#fMod').onchange=()=>{ areas(); sugerir(); }; $('#fTit').onchange=sugerir;
+  abrir();
+}
+function areas(){ const m=$('#fMod').value; $('#areasL').innerHTML=[...new Set(DATA.filter(p=>p.modulo===m).map(p=>p.grupo))].sort().map(a=>`<option value="${esc(a)}">`).join(''); }
+function abrir(){
+  const acao=$('#fAcao').value; $('#wrapExist').classList.toggle('hidden',acao==='novo');
+  $('#editorBox').classList.toggle('hidden',acao==='remover'); $('#secAdd').classList.remove('hidden');
+  $('#btnAdd').textContent=acao==='remover'?'Adicionar a remoção à lista':'Adicionar à lista de mudanças';
+  const old=acao==='novo'?null:DATA.find(p=>p.id===$('#fExist').value);
+  ED={old,xl:null,bpm:[],fluxo:[],extra:[],sapx:old?old.sapx||[]:[]};
+  $('#fTit').value=old?old.titulo:''; $('#fMod').value=old?old.modulo:'QM'; $('#fArea').value=old?old.grupo:''; $('#fAno').value=old?(old.ano||''):new Date().getFullYear();
+  $('#fKU').value=old?old.keyuser||'':''; $('#fHead').value=old?old.head||'':''; $('#fSap').value=old?old.sap||'':'';
+  $('#wrapKeepSap').classList.toggle('hidden',!old); $('#fKeepSap').checked=!!old;
+  $('#xlNome').textContent=old&&old.arquivo?'Planilha atual: '+old.arquivo+' (clique para trocar)':'Arraste a planilha aqui ou clique para escolher';
+  $('#bpmNome').textContent='Arraste os arquivos .bpm aqui ou clique para escolher'; $('#bpmList').innerHTML=old&&old.diagramas.length?`<p class="note">Fluxos já no site: ${old.diagramas.map(d=>esc(d.nome)).join(' · ')}. Enviar novos .bpm substitui todos.</p>`:'';
+  ['#xlFound','#fluxoThumbs','#prThumbs'].forEach(s=>$(s).innerHTML=''); ['#inXL','#inBPM','#inFluxo','#inPr'].forEach(s=>$(s).value='');
+  areas(); mostrarTemas(); st('');
+}
+const st=(t,err)=>{ const s=$('#edSt'); s.textContent=t; s.classList.toggle('err',!!err); };
+
+/* ---------- Bizagi (.bpm): cada pool vira um diagrama ---------- */
+const NSX='http://www.wfmc.org/2009/XPDL2.2';
+const _ta=document.createElement('textarea');
+function cleanTxt(t){ t=String(t||'').replace(/ /g,' ');
+  if(t.includes('<')&&t.includes('>')){ t=t.replace(/<br\s*\/?>|<\/p>/gi,' ').replace(/<[^>]+>/g,''); }
+  _ta.innerHTML=t.replace(/</g,'&lt;'); t=_ta.value; return t.replace(/\s+/g,' ').trim(); }
+const kid=(el,n)=>{ if(!el) return null; for(const c of el.children) if(c.localName===n) return c; return null; };
+const kids=(el,n)=>el?[...el.children].filter(c=>c.localName===n):[];
+const all=(el,n)=>[...el.getElementsByTagNameNS(NSX,n)];
+const GT={Parallel:'par',Inclusive:'inc',Complex:'cpx',EventBased:'evt',ExclusiveEventBased:'evt',ParallelEventBased:'evt'};
+function ngi(el){ const g=kid(kid(el,'NodeGraphicsInfos'),'NodeGraphicsInfo'); if(!g) return null; const c=kid(g,'Coordinates'); if(!c) return null;
+  return {x:+c.getAttribute('XCoordinate')||0,y:+c.getAttribute('YCoordinate')||0,w:+(g.getAttribute('Width')||0),h:+(g.getAttribute('Height')||0)}; }
+function cgi(el){ const g=kid(kid(el,'ConnectorGraphicsInfos'),'ConnectorGraphicsInfo'); if(!g) return []; return kids(g,'Coordinates').map(c=>[+c.getAttribute('XCoordinate'),+c.getAttribute('YCoordinate')]); }
+const R0=Math.round;
+async function parseBPM(file){
+  const z=await JSZip.loadAsync(file); const out=[];
+  for(const n of Object.keys(z.files)){
+    if(!n.endsWith('.diag')) continue;
+    let xml; try{ const inner=await JSZip.loadAsync(await z.file(n).async('arraybuffer')); const f=inner.file('Diagram.xml'); if(!f) continue; xml=await f.async('string'); }catch(e){ continue; }
+    const root=new DOMParser().parseFromString(xml,'application/xml'); if(root.getElementsByTagName('parsererror').length) continue;
+    const procs={}; all(root,'WorkflowProcess').forEach(p=>procs[p.getAttribute('Id')]=p);
+    const i0=out.length;
+    for(const p of all(root,'Pool')){
+      if(p.getAttribute('BoundaryVisible')!=='true') continue;
+      const pg=ngi(p); if(!pg) continue;
+      const dg={nome:cleanTxt(p.getAttribute('Name'))||'Fluxo',pool:{x:R0(pg.x),y:R0(pg.y),w:R0(pg.w),h:R0(pg.h)},lanes:[],nodes:[],edges:[],arts:[],assoc:[],_pdo:[]};
+      all(p,'Lane').forEach(l=>{ const g=ngi(l); if(g) dg.lanes.push({t:cleanTxt(l.getAttribute('Name')),x:R0(pg.x+g.x),y:R0(pg.y+g.y),w:R0(g.w),h:R0(g.h)}); });
+      const pr=procs[p.getAttribute('Process')]; if(!pr) continue;
+      all(pr,'Activity').forEach(a=>{ const g=ngi(a); if(!g) return; let k='task',gt='';
+        const ev=kid(a,'Event'), rt=kid(a,'Route');
+        if(ev) k=kid(ev,'StartEvent')?'start':(kid(ev,'EndEvent')?'end':'inter');
+        else if(rt){ k='gateway'; gt=GT[rt.getAttribute('GatewayType')||'']||''; }
+        else if(kid(a,'BlockActivity')||kid(kid(a,'Implementation'),'SubFlow')) k='sub';
+        const nd={k,t:cleanTxt(a.getAttribute('Name')),x:R0(g.x),y:R0(g.y),w:R0(g.w),h:R0(g.h)}; if(gt) nd.g=gt; dg.nodes.push(nd); });
+      all(pr,'DataObject').forEach(o=>{ const g=ngi(o); if(g) dg._pdo.push({k:'DataObject',t:cleanTxt(o.getAttribute('Name')),x:R0(g.x),y:R0(g.y),w:R0(g.w),h:R0(g.h)}); });
+      all(pr,'Transition').forEach(t=>{ const pts=cgi(t); if(pts.length) dg.edges.push({p:pts.map(([a,b])=>[R0(a),R0(b)]),t:cleanTxt(t.getAttribute('Name'))}); });
+      out.push(dg);
+    }
+    const arts=[];
+    all(root,'Artifact').forEach(a=>{ const g=ngi(a); if(!g) return; let typ=a.getAttribute('ArtifactType')||''; if(a.getAttribute('BizAgiArtifactType')==='FormattedText') typ='Text';
+      arts.push({k:typ,t:cleanTxt(a.getAttribute('TextAnnotation')||a.getAttribute('Name')),x:R0(g.x),y:R0(g.y),w:R0(g.w),h:R0(g.h)}); });
+    const dsn={}; all(root,'DataStore').forEach(d=>dsn[d.getAttribute('Id')]=(d.getAttribute('Name')||'').trim());
+    all(root,'DataStoreReference').forEach(ds=>{ const g=ngi(ds); if(g) arts.push({k:'store',t:cleanTxt(ds.getAttribute('Name')||dsn[ds.getAttribute('DataStoreRef')]||''),x:R0(g.x),y:R0(g.y),w:R0(g.w),h:R0(g.h)}); });
+    const assoc=[]; all(root,'Association').forEach(a=>{ const pts=cgi(a); if(pts.length) assoc.push(pts.map(([x,y])=>[R0(x),R0(y)])); });
+    for(const dg of out.slice(i0)){ const {x:px,y:py,w:pw,h:ph}=dg.pool; const inb=(x,y)=>px-50<=x&&x<=px+pw+50&&py-50<=y&&y<=py+ph+50;
+      dg.arts=arts.filter(a=>inb(a.x,a.y)).concat(dg._pdo); delete dg._pdo; dg.assoc=assoc.filter(a=>inb(a[0][0],a[0][1])); }
+  }
+  return out;
+}
+
+/* ---------- planilha de mapeamento (.xlsx) ---------- */
+const xclean=v=>{ if(v==null) return ''; let s=v;
+  if(typeof v==='object'){ if(v instanceof Date) s=v.toLocaleDateString('pt-BR'); else if(v.richText) s=v.richText.map(r=>r.text).join(''); else if('result' in v) s=v.result==null?'':(v.result instanceof Date?v.result.toLocaleDateString('pt-BR'):v.result); else if(v.text!=null) s=typeof v.text==='object'&&v.text.richText?v.text.richText.map(r=>r.text).join(''):v.text; else s=''; }
+  s=String(s).replace(/\r/g,'').trim().replace(/[ \t ]+/g,' ').replace(/\n\s*\n+/g,'\n'); return s.trim(); };
+function xrows(ws){ const out=[]; const nc=ws.columnCount||0;
+  for(let r=1;r<=ws.rowCount;r++){ const row=ws.getRow(r); const a=[]; for(let c=1;c<=nc;c++){ const cell=row.getCell(c); a.push(cell.isMerged&&cell.master!==cell?'':xclean(cell.value)); } out.push(a); } return out; }
+const ne=r=>r.filter(c=>c);
+const LABELS=[['Nome do Processo','nome'],['Subprocesso','sub'],['Conceito','conceito'],['Armazenamento','armazenamento'],['Informações','info'],['Tipo de Processo','tipo']];
+const RACIV=/^(?:[RACIraci]\d?(?:[\s\/,;e]*[RACIraci]\d?)*(?:\s+\S.*)?|[-–—])$/;
+const LEG=/^(legenda|regras do treinamento|[RACI]\s*[:=–-]\s)/i;
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const lstrip=s=>s.replace(/^["'“ ]+/,'');
+function parseRaci(R,d){
+  let hdr=null, cols=[], block=[], active=false;
+  const close=(trim=true)=>{ while(trim&&block.length&&!block[block.length-1].r.some(v=>v.trim())) block.pop(); d.raci.push(...block); block=[]; };
+  for(const r of R){ const n=ne(r); if(!n.length) continue; const first=n[0];
+    if(hdr===null){ let hit=false;
+      for(const [lab,key] of LABELS){ if(first.toLowerCase().startsWith(lab.toLowerCase())){ const m=/^[^:]*:\s*([\s\S]*)/.exec(first); let val=m?m[1].trim():'';
+          if(!val&&n.length>1&&!n[1].toLowerCase().startsWith('obs')) val=n[1]; val=val.split(/\n\s*Obs/)[0].trim(); if(val==='-'||val==='—') val='';
+          if(!d[key]) d[key]=val; hit=true; break; } }
+      if(hit) continue;
+      if(lstrip(first.toLowerCase()).startsWith('atores')){ const idx=r.indexOf(first); hdr=idx; active=true; cols=r.map((c,i)=>i).filter(i=>i>idx&&r[i]&&!/^[RACI]\s*[-:]/.test(r[i])); d.atores=cols.map(i=>r[i]); continue; }
+      continue; }
+    let step=r[hdr]||'';
+    if(lstrip(step.toLowerCase()).startsWith('atores')){ if(active) close(); active=true; continue; }
+    if(LABELS.some(([l])=>new RegExp('^'+reEsc(l)+'[^:\\n]{0,4}:','i').test(step))){ if(active){ close(); active=false; } continue; }
+    if(!active||!step||step.toLowerCase()==='etapas'||step.toLowerCase().startsWith('coluna')) continue;
+    if(LEG.test(step)) continue;
+    let vals=cols.map(i=>r[i]||''); vals=vals.map(v=>v.trim().toLowerCase().startsWith('obs')?'':v);
+    if(vals.some(v=>v.trim()&&!RACIV.test(v.trim()))) continue;
+    step=step.replace(/^\d+\s*[\.\-)]\s*/,''); block.push({etapa:step,r:vals}); }
+  if(active) close(false);
+}
+const nrm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function sipocModelo(r){ const t=r.map(nrm), j=t.join(' | '); if(t.slice(0,5).join()==='s,i,p,o,c') return true; if(j.includes('suppliers')&&j.includes('customers')) return true;
+  if(j.includes('nome do processo')&&(j.includes('informacao ou documento recebido')||j.includes('resultado do processo'))) return true; return false; }
+function parseSipoc(R,d){ let pos=null;
+  for(const r of R){ const n=ne(r); if(!n.length) continue;
+    if(pos===null){ const i0=r.findIndex(c=>c.startsWith('Suppliers')||c.startsWith('S - Suppliers')); if(i0>=0) pos=r.map((c,i)=>i).filter(i=>r[i]&&i>=i0).slice(0,5); continue; }
+    let seg=pos.map(i=>r[i]||'').map(s=>s==='-'||s==='—'?'':s); while(seg.length<5) seg.push('');
+    if(seg[0].startsWith('Área de quem recebe')||seg[1].startsWith('Informação ou documento')) continue;
+    if(seg.filter(Boolean).length>=2&&!sipocModelo(seg)) d.sipoc.push(seg); } }
+const isRules=R=>R.slice(0,12).some(r=>{ const n=ne(r); return n.length&&n[0].toUpperCase()==='TIPO'; });
+function parseRules(R,d){ let start=false;
+  for(const r of R){ const n=ne(r); if(!n.length) continue;
+    if(!start){ if(n[0].toUpperCase()==='TIPO') start=true; else if(n[0].startsWith('Processo')&&n.length>1) d.regras_processo=n[1]; continue; }
+    if(n.length>=2){ const k=n[0].replace(/\s*\n\s*/g,' ').replace(/\s*\/\s*/g,' / ').replace(/\s+/g,' ').trim(), v=n.slice(1).join('\n').trim(); if(/^pap[eé]is/i.test(k)) continue; if(v&&!['-','—','RACI'].includes(v)) d.regras[k]=v; } } }
+function parseTab(R,d){ let hdr=null, lf='', ls='';
+  for(const r of R){ const n=ne(r); if(!n.length) continue;
+    if(hdr===null){ if(n[0].startsWith('Nome do Arquivo')) hdr=r.indexOf(n[0]); continue; }
+    const [fn,sto,fld,cc]=[0,1,2,3].map(i=>r[hdr+i]||''); if(fn) lf=fn; if(sto) ls=sto; if(fld||cc) d.tabelas.push([lf,ls,fld,cc]); } }
+/* nome do print: o texto mais próximo acima ou ao lado da imagem (mesma regra usada na carga inicial do site) */
+const GEN=/^(telas?\s*\/?\s*planil\w*|dados( as[ -]?is)?|prints?|tabelas?( as[ -]?is)?|imagens?|figura|tela|\d+[.)]?|obs\.?.*)$/i;
+function nomePrint(R,rr,cc){ const near=[];
+  for(let r=Math.max(0,rr-4);r<=rr&&r<R.length;r++) for(let c=Math.max(0,cc-2);c<=cc+8;c++){ const v=(R[r]&&R[r][c]||'').trim(); if(v.length>=3&&!GEN.test(v)) near.push([r,c,v]); }
+  near.sort((a,b)=>(b[0]-a[0])||(Math.abs(a[1]-cc)-Math.abs(b[1]-cc))); if(!near.length) return '';
+  const v=near[0][2].replace(/\s+/g,' ').replace(/^[\s:–-]+|[\s:–-]+$/g,''); return v.length>90?v.slice(0,90)+'…':v; }
+function wsImages(wb,ws){ let L=[]; try{ L=ws.getImages(); }catch(e){}
+  return L.map(im=>{ const m=wb.getImage(+im.imageId); const tl=(im.range&&im.range.tl)||{}; return m&&m.buffer?{r:Math.floor(tl.nativeRow??tl.row??0),c:Math.floor(tl.nativeCol??tl.col??0),buf:m.buffer,ext:m.extension||'png'}:null; }).filter(Boolean).sort((a,b)=>a.r-b.r||a.c-b.c); }
+async function parseXLSX(file){
+  const wb=new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+  const d={atores:[],raci:[],sipoc:[],regras:{},tabelas:[],flowimgs:[],prints:[]};
+  wb.eachSheet(ws=>{ const t=ws.name.trim(), T=t.toUpperCase(); if(T.includes('TO BE')) return;
+    const dados=T.startsWith('DADOS')||T.startsWith('TABELAS'); const R=xrows(ws);
+    if(dados) wsImages(wb,ws).forEach(im=>d.prints.push({...im,aba:t,nome:nomePrint(R,im.r,im.c)}));
+    if((T.includes('RACI')||T.startsWith('MAPA DO PROCESSO')||T.startsWith('MAPA DE PROCESSO'))&&!d.raci.length) parseRaci(R,d);
+    else if(T.includes('SIPOC')&&!d.sipoc.length) parseSipoc(R,d);
+    else if(T.startsWith('TABELAS')) parseTab(R,d);
+    else if(T.startsWith('DADOS')||T.startsWith('LISTA')||T==='RESUMO'||T.startsWith('PLANILHA')) return;
+    else if(isRules(R)){ parseRules(R,d); d.flowimgs.push(...wsImages(wb,ws)); }
+    else if(T.includes('FLUXO')||T.includes('SUBPROCESSO')||T.startsWith('AS IS')) d.flowimgs.push(...wsImages(wb,ws)); });
+  return d;
+}
+
+/* ---------- imagens → WebP ---------- */
+async function hashBuf(buf){ const h=await crypto.subtle.digest('SHA-1',buf); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function toWebp(blob,maxW,q){
+  let bmp; try{ bmp=await createImageBitmap(blob); }catch(e){ bmp=await new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=no; im.src=URL.createObjectURL(blob); }); }
+  const W0=bmp.width, H0=bmp.height, k=Math.min(1,maxW/W0), W=Math.max(1,Math.round(W0*k)), H=Math.max(1,Math.round(H0*k));
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.drawImage(bmp,0,0,W,H);
+  const out=await new Promise(ok=>c.toBlob(ok,'image/webp',q));
+  if(!out||out.type!=='image/webp') throw new Error('Este navegador não gera WebP. Use Chrome ou Edge.');
+  if(out.size>1500000&&maxW>700) return toWebp(blob,Math.round(Math.min(maxW,W0)*0.75),Math.max(.6,q-.05));
+  return {blob:out,w:W,h:H,w0:W0,h0:H0};
+}
+async function prepImgs(list,{maxW,q,minW=0,minH=0,seen=new Set()}){ const out=[];
+  for(const it of list){ const buf=it.buf instanceof ArrayBuffer?it.buf:it.buf.buffer.slice(it.buf.byteOffset,it.buf.byteOffset+it.buf.byteLength);
+    const h=await hashBuf(buf); if(seen.has(h)) continue; seen.add(h);
+    let r; try{ r=await toWebp(new Blob([buf],{type:'image/'+(it.ext==='jpg'?'jpeg':it.ext||'png')}),maxW,q); }catch(e){ continue; }
+    if(r.w0<minW||r.h0<minH) continue; out.push({blob:r.blob,w:r.w,h:r.h,aba:it.aba||'',nome:it.nome||'',url:URL.createObjectURL(r.blob)}); }
+  return out; }
+
+/* ---------- No SAP automático (mesma lógica do site) ---------- */
+const MOD_TEMAS={'FI/CO':['FI_','CO_','FIS_','FPA'],MM:['MM_'],SD:['SD_'],PP:['PP_','LEAN'],QM:['QM_','LEAN'],PM:['PM_'],TI:['TI_'],GRC:['GRC']};
+const STOP=new Set('de da do das dos e a o as os em no na nos nas para por com sem um uma que se ao aos ou processo processos gestao controle area etapa etapas hoje sap'.split(' '));
+const toks=s=>nrm(s).replace(/[^a-z0-9]+/g,' ').split(' ').map(w=>w.length>4&&w.endsWith('s')?w.slice(0,-1):w).filter(w=>w.length>2&&!STOP.has(w));
+function sugSap(titulo,modulo,c){
+  if(!SAPKB) return []; const temas=Object.keys(SAPKB.temas); const pref=MOD_TEMAS[modulo]||null; const doMod=k=>!pref||pref.some(x=>k===x||k.startsWith(x));
+  const rx=t=>{ const n=nrm(String(t||'').replace(/[–—]/g,'-')); if(!n) return []; for(const [r,ids] of (SAPKB.regras||[])){ try{ if(new RegExp(r).test(n)) return ids.filter(i=>SAPKB.temas[i]); }catch(x){} } return []; };
+  let ids=rx(titulo); if(ids.length) return ids;
+  ids=rx(c.sub); if(!ids.length) ids=rx(c.regras&&c.regras.Processo); if(ids.length&&ids.some(doMod)) return ids;
+  const peso=new Map(); const add=(t,w)=>toks(t).forEach(x=>peso.set(x,(peso.get(x)||0)+w));
+  add(titulo,3); add(c.sub,2); add(c.conceito,1); (c.raci||[]).forEach(r=>add(r.etapa,0.5));
+  const cand=temas.filter(doMod).map(k=>{ const t=SAPKB.temas[k]; const tw=new Set(toks(t.titulo)), cw=new Set(toks(t.como+' '+(t.op||[]).map(o=>o.t).join(' ')));
+    let sc=0; peso.forEach((w,x)=>{ if(tw.has(x)) sc+=w*3; else if(cw.has(x)) sc+=w; else { for(const y of tw) if(y.length>4&&x.length>4&&(y.startsWith(x.slice(0,5))||x.startsWith(y.slice(0,5)))){ sc+=w*1.5; break; } } }); return [k,sc]; })
+    .filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(!cand.length) return [];
+  return cand.filter((x,i)=>i===0||(i===1&&x[1]>=cand[0][1]*0.6)).map(x=>x[0]);
+}
+function resumoSap(ids){ if(!SAPKB) return ''; return ids.map(i=>SAPKB.temas[i]).filter(Boolean).map(t=>{ const r=(t.op||[]).find(o=>o.rec)||(t.op||[])[0]; return r?r.d:''; }).filter(Boolean).join(' '); }
+function conteudo(){ const x=ED.xl, o=ED.old||{}; return x?{conceito:x.conceito,sub:x.sub,raci:x.raci,regras:x.regras}:{conceito:o.conceito,sub:o.sub,raci:o.raci||[],regras:o.regras||{}}; }
+function sugerir(){ if(!ED) return; ED.sapx=sugSap($('#fTit').value,$('#fMod').value,conteudo()); if(!(ED.old&&$('#fKeepSap').checked)) $('#fSap').value=resumoSap(ED.sapx); mostrarTemas(); }
+function mostrarTemas(){ $('#sapTemas').textContent=ED&&ED.sapx.length&&SAPKB?ED.sapx.map(i=>SAPKB.temas[i]?SAPKB.temas[i].titulo:i).join(' · '):'(nenhum ainda)'; }
+
+/* ---------- entradas ---------- */
+document.querySelectorAll('.drop').forEach(d=>{ d.addEventListener('dragover',ev=>{ev.preventDefault(); d.classList.add('over');}); ['dragleave','drop'].forEach(t=>d.addEventListener(t,()=>d.classList.remove('over')));
+  d.addEventListener('drop',ev=>{ ev.preventDefault(); const inp=d.querySelector('input'); if(inp&&ev.dataTransfer.files.length){ inp.files=ev.dataTransfer.files; inp.dispatchEvent(new Event('change')); } }); });
+const thumbs=(sel,list)=>{ $(sel).innerHTML=list.map(i=>`<figure><img src="${esc(i.url)}" alt=""><figcaption title="${esc(i.nome||i.aba||'')}">${esc(i.nome||i.aba||'')}</figcaption></figure>`).join(''); };
+$('#inXL').onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return; st('Lendo a planilha…');
+  try{ const d=await parseXLSX(f); st('Convertendo as imagens…'); const seen=new Set();
+    const prints=await prepImgs(d.prints,{maxW:1800,q:.78,minW:160,minH:60,seen}); const flow=await prepImgs(d.flowimgs,{maxW:2400,q:.85,minW:200,minH:100,seen});
+    ED.xl={nome:f.name,conceito:d.conceito||'',sub:d.sub||'',armazenamento:d.armazenamento||'',atores:d.atores,raci:d.raci,sipoc:d.sipoc,regras:d.regras,tabelas:d.tabelas,prints,flow};
+    if(!$('#fTit').value.trim()) $('#fTit').value=(d.nome||d.regras_processo||f.name.replace(/\.[^.]+$/,'').split(/\s+-\s+/).pop()||'').replace(/\s+/g,' ').trim();
+    $('#xlNome').textContent=f.name;
+    const B=(n,l)=>`<li class="${n?'on':''}">${n?'✓ ':''}${l}${n?': '+n:''}</li>`;
+    $('#xlFound').innerHTML=B(d.conceito?1:0,'conceito')+B(Object.keys(d.regras).length,'regras')+B(d.raci.length,'etapas no RACI')+B(d.atores.length,'atores')+B(d.sipoc.length,'linhas no SIPOC')+B(d.tabelas.length,'campos')+B(prints.length,'prints')+B(flow.length,'imagens de fluxo');
+    thumbs('#prThumbs',prints.concat(ED.extra)); sugerir(); st('Planilha lida.');
+  }catch(err){ console.error(err); st('Não consegui ler essa planilha. Confira se é o .xlsx do mapeamento (modelo AS-IS).',true); } };
+$('#inBPM').onchange=async ev=>{ const fs=[...ev.target.files]; if(!fs.length) return; st('Lendo os fluxos…'); const L=[];
+  for(const f of fs){ try{ const ds=await parseBPM(f); const seen={}; ds.forEach(d=>{ seen[d.nome]=(seen[d.nome]||0)+1; if(seen[d.nome]>1) d.nome+=` (${seen[d.nome]})`; d._on=true; }); L.push({nome:f.name,diagramas:ds}); }catch(err){ console.error(err); L.push({nome:f.name+' (não foi possível ler)',diagramas:[]}); } }
+  ED.bpm=L; $('#bpmNome').textContent=fs.map(f=>f.name).join(', ');
+  $('#bpmList').innerHTML=L.map((f,fi)=>f.diagramas.map((d,di)=>`<label><input type="checkbox" data-dg="${fi}:${di}" checked><span>${esc(d.nome)}<small>${esc(f.nome)} · ${d.nodes.length} elementos · ${d.lanes.length} faixas</small></span></label>`).join('')).join('')||'<p class="note">Nenhum diagrama encontrado.</p>';
+  document.querySelectorAll('[data-dg]').forEach(c=>c.onchange=()=>{ const [a,b]=c.dataset.dg.split(':').map(Number); ED.bpm[a].diagramas[b]._on=c.checked; });
+  const n=L.reduce((a,f)=>a+f.diagramas.length,0); st(n?`${n} diagrama${n>1?'s':''} encontrado${n>1?'s':''}. Desmarque os que não são deste processo.`:'Nenhum diagrama encontrado. Confira se o arquivo é .bpm do Bizagi.',!n); };
+const addImgs=async(files,arr,maxW,q,aba,sel)=>{ st('Convertendo as imagens…'); for(const f of files){ try{ const r=await toWebp(f,maxW,q); arr.push({blob:r.blob,w:r.w,h:r.h,aba,nome:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(r.blob)}); }catch(err){ st(err.message,true); return; } } thumbs(sel,sel==='#prThumbs'?(ED.xl?ED.xl.prints:[]).concat(arr):arr); st(''); };
+$('#inPr').onchange=ev=>addImgs([...ev.target.files],ED.extra,1800,.8,'Print adicional','#prThumbs');
+$('#inFluxo').onchange=ev=>addImgs([...ev.target.files],ED.fluxo,2400,.85,'Fluxo','#fluxoThumbs');
+$('#fKeepSap').onchange=sugerir;
+
+/* ---------- montar o processo no formato do data.json ---------- */
+const slugify=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'processo';
+const ocupados=()=>new Set(DATA.map(p=>p.id).concat(FILA.filter(f=>f.acao==='salvar').map(f=>f.proc.id)));
+function montar(){
+  const old=ED.old, x=ED.xl, tit=$('#fTit').value.replace(/\s+/g,' ').trim(), mod=$('#fMod').value, ano=+$('#fAno').value||null;
+  if(!tit) throw new Error('Dê um nome ao processo.');
+  if(!old&&!x&&!ED.bpm.length) throw new Error('Envie ao menos a planilha de mapeamento ou o fluxo do Bizagi.');
+  let id=old?old.id:''; if(!id){ const b=slugify(tit)+(ano&&ano<new Date().getFullYear()?'-'+ano:''); const oc=ocupados(); id=b; let k=2; while(oc.has(id)) id=b+'-'+(k++); }
+  const imgs=[]; const put=(list,dir,off=0)=>list.map((it,i)=>{ const path=`img/${dir}/${id}-${off+i+1}.webp`; imgs.push({path,blob:it.blob}); return {src:path,w:it.w,h:it.h}; });
+  const novosDg=ED.bpm.flatMap(f=>f.diagramas.filter(d=>d._on)).map(d=>{ const o={...d}; delete o._on; return o; });
+  const diagramas=ED.bpm.length?novosDg:(old?old.diagramas:[]);
+  // imagens de fluxo: as enviadas agora; senão as da planilha nova; senão as que já estavam
+  const flowList=ED.fluxo.length?ED.fluxo:(x?x.flow:null);
+  // com fluxo do Bizagi, a imagem colada na planilha não é usada (só a enviada à mão)
+  const imagens=ED.fluxo.length?put(ED.fluxo,'fluxos'):(diagramas.length&&ED.bpm.length?[]:(flowList?put(flowList,'fluxos'):(old?old.imagens:[])));
+  // prints: planilha nova (substitui os da planilha anterior) + adicionais; sem planilha nova, mantém os atuais e soma os adicionais
+  let prints;
+  if(x){ const L=x.prints.concat(ED.extra); prints=put(L,'dados').map((q,i)=>({...q,aba:L[i].aba||'Dados AS IS',nome:L[i].nome||''})); }
+  else { const atuais=old?old.prints:[]; const maxN=atuais.reduce((m,q)=>Math.max(m,+((/-(\d+)\.webp$/.exec(q.src)||[])[1]||0)),0);
+    prints=atuais.concat(put(ED.extra,'dados',maxN).map((q,i)=>({...q,aba:'Print adicional',nome:ED.extra[i].nome||''}))); }
+  const src=x||old||{};
+  const sapx=ED.sapx, keepSap=old&&$('#fKeepSap').checked;
+  const p={id,titulo:tit,modulo:mod,grupo:$('#fArea').value.trim()||(MODULES.find(m=>m[0]===mod)||[,mod])[1],keyuser:$('#fKU').value.trim(),
+    status:ano?'Mapeado em '+ano:(old?old.status:''),falta:[],sap:$('#fSap').value.trim(),conceito:src.conceito||'',sub:src.sub||'',armazenamento:src.armazenamento||'',
+    atores:src.atores||[],raci:src.raci||[],sipoc:src.sipoc||[],regras:src.regras||{},tabelas:src.tabelas||[],diagramas,imagens,pdfs:old?old.pdfs||[]:[],
+    arquivo:x?x.nome:(old?old.arquivo||'':''),ano,avisos:[],head:$('#fHead').value.trim(),conclusao:old?old.conclusao||'':'',entregas:old?old.entregas??null:null,
+    andamento:old?old.andamento||[]:[],dentro:old?old.dentro||[]:[],pendente:false,prints,sapx:keepSap?(old.sapx||[]):sapx};
+  if(keepSap) p.sap=old.sap||p.sap;
+  const F=[]; if(!(p.diagramas.length||p.imagens.length)) F.push('fluxo'); if(!Object.keys(p.regras).length) F.push('regras'); if(!p.raci.length) F.push('RACI'); if(!p.sipoc.length) F.push('SIPOC'); if(!p.conceito) F.push('conceito'); p.falta=F;
+  return {p,imgs};
+}
+/* avisos: mapeamento antigo e versão mais nova do mesmo processo */
+function avisos(lista){ const anos=[...new Set(lista.map(p=>p.ano).filter(Boolean))].sort((a,b)=>b-a);
+  lista.forEach(p=>{ const A=(p.avisos||[]).filter(a=>!/^Mapeamento feito em \d{4}|^Existe uma versão de \d{4}/.test(a));
+    const novo=lista.find(x=>x.id!==p.id&&nrm(x.titulo.replace(/\s*\(\d{4}\)$/,''))===nrm(p.titulo.replace(/\s*\(\d{4}\)$/,''))&&x.ano&&p.ano&&x.ano>p.ano);
+    if(p.ano&&anos.length>1&&p.ano<anos[0]) A.unshift(`Mapeamento feito em ${p.ano}, antes do projeto atual. Faz parte do AS-IS, mas pode estar desatualizado em relação a como a área trabalha hoje: revisar antes de usar nos workshops.`);
+    if(novo){ A.push(`Existe uma versão de ${novo.ano} deste processo no site; ela é a referência atual.`); p.gemeo=novo.id; }
+    p.avisos=A; }); }
+
+$('#btnAdd').onclick=()=>{ try{
+    if($('#fAcao').value==='remover'){ const p=DATA.find(x=>x.id===$('#fExist').value); FILA.push({acao:'remover',proc:p,imgs:[]}); }
+    else { const {p,imgs}=montar(); const i=FILA.findIndex(f=>f.proc.id===p.id); if(i>=0) FILA.splice(i,1); FILA.push({acao:'salvar',proc:p,imgs,novo:!ED.old}); }
+    fila(); st('Adicionado à lista. Pode montar outro processo ou baixar o pacote.'); $('#fAcao').value='novo'; abrir(); $('#secFila').scrollIntoView({behavior:'smooth'});
+  }catch(err){ st(err.message,true); } };
+function fila(){ $('#secFila').classList.toggle('hidden',!FILA.length);
+  $('#fila').innerHTML=FILA.map((f,i)=>{ const p=f.proc; const c=f.acao==='remover'?'<span class="tag del">remover</span>':`${p.diagramas.length} fluxo(s) Bizagi · ${p.imagens.length} imagem(ns) de fluxo · ${Object.keys(p.regras).length} regras · ${p.raci.length} etapas RACI · ${p.sipoc.length} SIPOC · ${p.tabelas.length} campos · ${p.prints.length} prints${p.falta.length?' · <b>falta: '+esc(p.falta.join(', '))+'</b>':''}`;
+    return `<tr><td><b>${esc(p.titulo)}</b><br><span class="tag">${f.acao==='remover'?'remover':(f.novo?'novo':'atualizar')}</span> <code>${esc(p.id)}</code></td><td>${esc(p.modulo)} · ${esc(p.grupo)}</td><td>${c}</td><td><button class="btn sm" data-rm="${i}" type="button">Tirar</button></td></tr>`; }).join('');
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ FILA.splice(+b.dataset.rm,1); fila(); }); }
+
+$('#btnZip').onclick=async()=>{ const s=$('#zipSt'); s.textContent='Montando o pacote…';
+  try{ let lista=DATA.map(p=>({...p}));
+    const zip=new JSZip(); const leia=[];
+    for(const f of FILA){ lista=lista.filter(p=>p.id!==f.proc.id); if(f.acao==='salvar'){ lista.push(f.proc); f.imgs.forEach(im=>zip.file(im.path,im.blob)); }
+      else leia.push(...[...(f.proc.prints||[]),...(f.proc.imagens||[])].map(i=>i.src)); }
+    avisos(lista);
+    zip.file('data.json',JSON.stringify(lista));
+    const alt=FILA.map(f=>`${f.acao==='remover'?'REMOVIDO':(f.novo?'NOVO':'ATUALIZADO')}: ${f.proc.titulo} (${f.proc.id})`).join('\n');
+    zip.file('LEIA-ME.txt',`Pacote de atualização do site Processos Cinpal — ${new Date().toLocaleString('pt-BR')}\n\n${alt}\n\nComo aplicar: descompacte por cima da pasta do site (substituindo o data.json e as imagens) e rode "python3 tools/validar.py".\n`+(leia.length?`\nImagens que não são mais usadas (podem ser apagadas da pasta do site):\n${leia.join('\n')}\n`:''));
+    const blob=await zip.generateAsync({type:'blob'},m=>{ s.textContent=`Compactando… ${Math.round(m.percent)}%`; });
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='atualizacao-processos-'+new Date().toISOString().slice(0,10)+'.zip'; document.body.appendChild(a); a.click(); a.remove();
+    s.textContent=`Pacote baixado: ${lista.length} processos no data.json.`;
+  }catch(err){ console.error(err); s.textContent='Não foi possível montar o pacote: '+err.message; s.classList.add('err'); } };
+
+base();
+</script>
+</body>
+</html>

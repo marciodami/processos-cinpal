@@ -35,9 +35,9 @@ arquivos e dados são relativos e a navegação é por `#`, então não precisa 
 | `img/fluxos/` | Fluxos que só existem como imagem (sem arquivo do Bizagi). |
 | `img/marca/` | Logos e ícone (favicon). Demais `img/*.jpg`: fundos. |
 | `fonts/` | Fontes Archivo e IBM Plex (licença SIL OFL), servidas localmente. |
-| `vendor/exceljs.min.js` | Biblioteca do botão "Baixar Excel" (roda no navegador). |
+| `vendor/` | `exceljs.min.js` (botão "Baixar Excel" e leitura das planilhas no gerador) e `jszip.min.js` (leitura do .bpm e montagem do pacote no gerador). |
 | `nginx/` | Configuração sugerida (server block e cabeçalhos). Não precisa ficar no servidor web. |
-| `tools/` | Scripts de apoio (Python 3, sem dependências): validar e regerar o plano 5W1H. |
+| `tools/` | `gerador.html` (Gerador de processos, roda no navegador) e scripts Python 3 sem dependências: validar e regerar o plano 5W1H. |
 
 O que fica salvo **no navegador** de cada pessoa (localStorage): tema claro/escuro, idioma,
 barra lateral fixa, filtro de ano/fase e o status das decisões dos estruturantes
@@ -65,10 +65,18 @@ Todos os dados estão nos JSON. Não há banco nem passo de build: troque o arqu
    planilha), `t` (título), `s` (rótulo curto), `g` (grupo), `i` (o que definir), `im` (impacto),
    `sap` (recomendação), `a` (índices de `AREAS`). `L` são as linhas do mapa (de cima para baixo)
    e `E` as setas `[origem, destino]`.
-3. **Processos AS-IS** (`data.json`, prints em `img/dados/`) — foram montados a partir das planilhas
-   de mapeamento AS-IS e dos arquivos do Bizagi de cada área. **Não há, hoje, um gerador automático
-   dentro deste pacote**: um processo novo ou alterado precisa ser incluído no `data.json`
-   (mesma estrutura dos demais) com os prints convertidos para WebP em `img/dados/`.
+3. **Processos AS-IS** (`data.json` e prints em `img/dados/`) — use o **Gerador de processos**:
+   abra `tools/gerador.html` pelo próprio site (ex.: `https://…/tools/gerador.html` ou `/processos/tools/gerador.html`),
+   no Chrome ou no Edge. Para cada processo novo ou alterado:
+   - envie a planilha de mapeamento AS-IS (.xlsx, modelo da Cinpal) e, se houver, o fluxo do Bizagi (.bpm);
+   - confira nome, módulo, área, ano, key user e head; a sugestão "No SAP" vem pronta (pode editar);
+   - clique em "Adicionar à lista" (dá para juntar vários processos e também remover processos);
+   - baixe o pacote de atualização e **descompacte por cima da pasta do site**.
+   O gerador lê a planilha do mesmo jeito que o site foi montado: conceito, armazenamento, regras, RACI,
+   SIPOC, campos (aba Tabelas AS IS), prints das abas Dados (convertidos para WebP, com o nome tirado
+   do texto ao lado da imagem) e a imagem do fluxo; do .bpm, cada pool vira um fluxo navegável.
+   Tudo roda no navegador: nenhum arquivo sai do computador. Se a página for aberta direto do disco,
+   ela pede o `data.json` e o `sap_kb.json` da pasta do site.
 4. Antes de publicar: `python3 tools/validar.py` (JSON válidos, nenhuma imagem faltando e
    nenhum endereço externo no código). Depois, gere o zip e repita "Como publicar".
 
