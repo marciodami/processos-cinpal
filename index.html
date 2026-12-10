@@ -681,22 +681,7 @@ const IS_EN=!!(window.pcLang&&window.pcLang()==='en');
 let EN=null;
 const enReady=IS_EN?fetch('en.json').then(r=>r.ok?r.json():{}).then(j=>{EN=j;}).catch(()=>{}):Promise.resolve();
 const enT=v=>{ if(!EN||typeof v!=='string') return v; const x=EN[v]; if(x!=null) return x; const k=v.trim(); return EN[k]!=null?EN[k]:v; };
-function trData(d){ if(!EN) return d;
-  d.forEach(p=>{ p.titulo=enT(p.titulo); p.sub=enT(p.sub); p.conceito=enT(p.conceito); p.sap=enT(p.sap);
-    p.atores=(p.atores||[]).map(enT); p.avisos=(p.avisos||[]).map(enT);
-    if(p.regras) Object.keys(p.regras).forEach(k=>{ p.regras[k]=enT(p.regras[k]); });
-    (p.raci||[]).forEach(r=>{ r.etapa=enT(r.etapa); });
-    p.sipoc=(p.sipoc||[]).map(row=>row.map(enT));
-    p.tabelas=(p.tabelas||[]).map(row=>row.map((c,i)=>i===1?c:enT(c)));
-    (p.prints||[]).forEach(x=>{ x.nome=enT(x.nome); });
-    (p.diagramas||[]).forEach(g=>{ g.nome=enT(g.nome); ['lanes','nodes','arts','edges'].forEach(k=>(g[k]||[]).forEach(n=>{ n.t=enT(n.t); })); }); });
-  return d; }
-function trKB(k){ if(!EN||!k) return k;
-  Object.values(k.temas||{}).forEach(t=>{ t.titulo=enT(t.titulo); t.como=enT(t.como); (t.op||[]).forEach(o=>{ o.t=enT(o.t); o.d=enT(o.d); }); (t.tc||[]).forEach(c=>{ c.n=enT(c.n); c.p=enT(c.p); }); });
-  Object.values(k.scope||{}).forEach(x=>{ x.d=enT(x.d); }); return k; }
-function trEST(j){ if(!EN||!j) return j;
-  const w=(o,key)=>{ if(Array.isArray(o)) return o.map(v=>w(v,key)); if(o&&typeof o==='object'){ Object.keys(o).forEach(k=>{ if(!['c','id','k','g','unid'].includes(k)) o[k]=w(o[k],k); }); return o; } return typeof o==='string'?enT(o):o; };
-  return w(j); }
+function trData(d){ if(!EN) return d; d.forEach(p=>{ p.titulo=enT(p.titulo); p.sub=enT(p.sub); }); return d; }
 let SAPKB=null; let DATA=[], state={secOpen:new Set(),tab:{},diag:{},zoom:{},open:new Set(),openA:new Set(),ano:'todos'};
 try{ const v=localStorage.getItem('pc-ano'); if(v) state.ano=v; }catch(e){}
 const yrOk=p=>state.ano==='todos'||String(p.ano)===state.ano;
@@ -1273,7 +1258,7 @@ function route(){
 
 /* ---------- Estruturantes: temas estruturantes por módulo ---------- */
 let EST=null, estLoading=false;
-const estJSON=()=>Promise.all([fetch('estruturantes.json').then(r=>r.json()),enReady]).then(([j])=>trEST(j));
+const estJSON=()=>fetch('estruturantes.json').then(r=>r.json());
 estJSON().then(j=>{ if(!EST) EST=j; renderNavEst(); }).catch(()=>{});
 let catTouched=false;
 function renderNavEst(){
@@ -1386,7 +1371,7 @@ function closeProfile(){ $('#profileMenu').hidden=true; $('#profileBtn').setAttr
 $('#profileBtn').addEventListener('click',e=>{ e.stopPropagation(); const open=$('#profileMenu').hidden; $('#profileMenu').hidden=!open; $('#profileBtn').setAttribute('aria-expanded',String(open)); });
 document.addEventListener('click',e=>{ if(!$('#profileMenu').hidden&&!e.target.closest('#profileWrap')) closeProfile(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeProfile(); });
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('sap_kb.json').then(r=>r.json()).catch(()=>null),enReady]).then(([d,k])=>{DATA=trData(d); SAPKB=trKB(k); route();}).catch(()=>{$('#view').innerHTML='<div class="panel empty">Não foi possível carregar os dados dos processos. Recarregue a página.</div>';});
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('sap_kb.json').then(r=>r.json()).catch(()=>null),enReady]).then(([d,k])=>{DATA=trData(d); SAPKB=k; route();}).catch(()=>{$('#view').innerHTML='<div class="panel empty">Não foi possível carregar os dados dos processos. Recarregue a página.</div>';});
 </script>
 
 </body>
