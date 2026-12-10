@@ -68,6 +68,10 @@ button{font:inherit;color:inherit}
 .cat{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
 .cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:7px;font:700 11px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);user-select:none}
 .cat>summary::-webkit-details-marker{display:none}
+.cat-link{display:flex;align-items:center;gap:8px;padding:9px 8px 9px 18px;border-radius:7px;font:700 11px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);text-decoration:none}
+.cat-link:hover{background:var(--bg)}
+.cat-link[aria-current="page"]{background:var(--accent-tint);color:var(--accent-ink)}
+.cat-link .cnt{margin-left:auto;font:600 11.5px/1 var(--f-mono);letter-spacing:0;color:var(--ink);background:rgba(255,255,255,.12);border:1px solid var(--line);padding:3px 7px;border-radius:5px}
 .cat>summary:hover{background:var(--bg)}
 .cat>summary::before{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 2px 0 2px}
 .cat[open]>summary::before{transform:rotate(45deg)}
@@ -636,7 +640,7 @@ a.stat:hover .go{text-decoration:underline}
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
       <a class="home-link" href="#todos" id="todosLink">Todos os processos</a>
       <details class="cat" id="catAsis" open><summary><span class="cat-e" aria-hidden="true">🗂️</span>Processos AS-IS<span class="cnt" id="asisCnt"></span></summary><div id="nav"></div></details>
-      <details class="cat" id="catEst"><summary><span class="cat-e" aria-hidden="true">🏛️</span>Dados estruturantes<span class="cnt" id="estCnt"></span></summary><div id="navEst"></div></details>
+      <div class="cat"><a class="cat-link" id="catEst" href="#estruturantes"><span class="cat-e" aria-hidden="true">🏛️</span>Dados estruturantes<span class="cnt" id="estCnt"></span></a></div>
       <div class="profile-wrap" id="profileWrap" hidden>
         <div class="profile-menu" id="profileMenu" role="dialog" aria-label="Perfil" hidden>
           <p class="mail-full" id="pmEmail"></p>
@@ -1300,12 +1304,9 @@ estJSON().then(j=>{ if(!EST) EST=j; renderNavEst(); }).catch(()=>{});
 let catTouched=false;
 function renderNavEst(){
   const ac=$('#asisCnt'); if(ac&&DATA) ac.textContent=DATA.filter(p=>state.ano==='todos'||String(p.ano)===state.ano).length;
-  const box=$('#navEst'); if(!box) return; const onEst=location.hash.startsWith('#estruturantes');
-  if(onEst) $('#catEst').open=true;
-  if(!EST){ box.innerHTML='<div class="nav-empty"><span>Carregando…</span></div>'; return; }
-  const mods=estMods(), cur=decodeURIComponent(location.hash.slice(15))||(onEst?mods[0]:'');
-  $('#estCnt').textContent=mods.reduce((a,m)=>a+EST[m].P.length,0);
-  box.innerHTML=mods.filter(m=>!EST_FASES.includes(m)||m===EST_FASES.find(f=>EST[f])).map(m=>EST_FASES.includes(m)?`<a class="acc-row" href="#estruturantes/${m}" ${onEst&&EST_FASES.includes(cur)?'aria-current="page"':''}><span class="sig" ${sigSt('PRJ')}>PRJ</span><span class="mname">Gestão do projeto</span><span class="cnt">${EST_FASES.reduce((a,f)=>a+(EST[f]?EST[f].P.length:0),0)}</span></a>`:`<a class="acc-row" href="#estruturantes/${encodeURIComponent(m)}" ${onEst&&cur===m?'aria-current="page"':''}><span class="sig" ${sigSt(m)}>${esc(m)}</span><span class="mname">${esc((EST_MOD[m]||m))}</span><span class="cnt">${EST[m].P.length}</span></a>`).join('');
+  const l=$('#catEst'); if(!l) return; const onEst=location.hash.startsWith('#estruturantes');
+  if(onEst) l.setAttribute('aria-current','page'); else l.removeAttribute('aria-current');
+  if(EST) $('#estCnt').textContent=Object.values(EST).reduce((a,d)=>a+d.P.length,0);
 }
 const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras',SD:'Vendas','FI/CO':'Finanças',GRC:'GRC',TI:'Tecnologia',DIS:'Discover',PRE:'Prepare',REA:'Realize',DEP:'Deploy',RUN:'Run'};
 const EST_FASES=['DIS','PRE','REA','DEP','RUN'];
