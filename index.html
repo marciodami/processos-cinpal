@@ -10,8 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/marca/simbolo-512.png?v=2">
 <link rel="apple-touch-icon" href="img/marca/simbolo-180.png?v=2">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: app de consulta — barra lateral com os processos por área, painel com abas por processo (fluxo, regras, RACI, SIPOC, dados, SAP) */
 :root{
@@ -1410,7 +1409,8 @@ function cookieIdentity(){
     const b=c.split('=')[1].split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); const j=JSON.parse(decodeURIComponent(escape(atob(b))));
     return j.email?{email:j.email,name:j.name||'',iat:j.iat}:null; }catch(e){ return null; }
 }
-if(location.protocol.startsWith('http')){
+/* perfil e "Sair" só existem quando o site está atrás do Cloudflare Access (*.pages.dev); fora dele nada é chamado */
+if(location.protocol.startsWith('http')&&/\.pages\.dev$/.test(location.hostname)){
   fetch('/cdn-cgi/access/get-identity',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{
     const ck=cookieIdentity();
     if(j&&j.email) showProfile({email:j.email,name:j.name||'',iat:ck&&ck.iat}); else if(ck) showProfile(ck);
