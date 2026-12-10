@@ -42,7 +42,7 @@ var D={
 'processos AS-IS no site':'AS-IS processes on the site','fluxos desenhados no site':'flows drawn on the site',
 'processos mapeados em 2026 (projeto atual)':'processes mapped in 2026 (current project)','processos mapeados em 2025 (a revisar)':'processes mapped in 2025 (to be reviewed)',
 'Mostrar só 2026 →':'Show only 2026 →','Mostrar só 2025 →':'Show only 2025 →','Filtro ativo · mostrar todos':'Filter on · show all',
-'Processos por módulo':'Processes by module','Gráfico de pizza: processos por módulo':'Pie chart: processes by module','Módulos':'Modules','Gestão do projeto':'Project management','Filtrar por fase':'Filter by phase','Todas':'All',
+'Processos por módulo':'Processes by module','Gráfico de pizza: processos por módulo':'Pie chart: processes by module','Módulos':'Modules','Riscos':'Risk','Gestão do projeto':'Project management','Filtrar por fase':'Filter by phase','Todas':'All',
 'O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). A bolinha amarela indica que falta alguma parte no mapeamento (fluxo, regras, RACI, SIPOC ou dados) e a vermelha, que faltam todas. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.':
  'Cinpal’s AS-IS is the set of all mappings on the site: the 2025 ones (earlier mappings, AS-IS 2.0 version when available) and the 2026 ones (done in the current project to fill in what was missing). The yellow dot means some part of the mapping is missing (flow, rules, RACI, SIPOC or data) and the red one means all of them are missing. In QM and PM the SAP suggestion comes from the module Head; in the others it is an initial suggestion based on the SAP standard, to be validated by each module Head.',
 /* contagem regressiva */
@@ -174,6 +174,7 @@ var R=[
 [/^(Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro) de (\d{4})$/,function(_,m,y){return ({Janeiro:'January',Fevereiro:'February','Março':'March',Abril:'April',Maio:'May',Junho:'June',Julho:'July',Agosto:'August',Setembro:'September',Outubro:'October',Novembro:'November',Dezembro:'December'})[m]+' '+y;}],
 [/^Plano de ação \(5W1H\) · (\d+) aç(ão|ões)$/,function(_,n){return 'Action plan (5W1H) · '+pl(n,'action','actions');}],
 [/^(\d+) de (\d+) temas de (.+) na fase (.+)$/,function(_,a,b,m,f){return a+' of '+b+' '+t(m)+' topics in the '+f+' phase';}],
+[/^(.+): (\d+) processos, (\d+)%$/,function(_,x,n,p){return t(x)+': '+pl(n,'process','processes')+', '+p+'%';}],
 [/^key user (.+)$/,function(_,k){return 'key user '+k;}],
 [/^Fluxo (.+)$/,function(_,x){return 'Flow '+x;},'a'],
 [/^(\d+) imagens? · telas de sistema, planilhas e etiquetas usadas hoje · clique para ampliar$/,function(_,n){return pl(n,'image','images')+' · system screens, spreadsheets and labels used today · click to enlarge';}],
