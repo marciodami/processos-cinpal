@@ -1036,14 +1036,15 @@ function mountFlow(p){
   apply();
   document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ const v=b.dataset.z; state.zoom[key]=v==='fit'?fit():Math.min(2.5,Math.max(0.15,state.zoom[key]*(v==='+'?1.2:1/1.2))); apply(); });
   const stk=c.closest('.stack'), fsb=stk&&stk.querySelector('[data-fs]');
-  const setFs=on=>{ if(!stk) return; stk.classList.toggle('flow-fs',on); document.documentElement.classList.toggle('fs-lock',on);
+  const setFs=on=>{ if(!stk) return; state.flowFs=on; stk.classList.toggle('flow-fs',on); document.documentElement.classList.toggle('fs-lock',on);
     if(fsb){ fsb.textContent=on?'✕ Sair da tela cheia':'⛶ Tela cheia'; fsb.setAttribute('aria-label',on?'Sair da tela cheia':'Tela cheia'); }
     if(on) c.style.marginLeft=c.style.marginRight='0px'; else widenCanvas(c);
     requestAnimationFrame(()=>{ state.zoom[key]=fit(); apply(); }); };
   if(fsb) fsb.onclick=()=>{ const on=!stk.classList.contains('flow-fs');
-    if(on){ setFs(true); if(stk.requestFullscreen) stk.requestFullscreen().catch(()=>{}); }
+    if(on){ setFs(true); const de=document.documentElement; if(de.requestFullscreen&&!document.fullscreenElement) de.requestFullscreen().catch(()=>{}); }
     else { if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); setFs(false); } };
-  document.onfullscreenchange=()=>{ if(!document.fullscreenElement&&stk&&stk.classList.contains('flow-fs')) setFs(false); };
+  document.onfullscreenchange=()=>{ const k=document.querySelector('.stack.flow-fs'); if(!document.fullscreenElement&&k){ state.flowFs=false; setFs(false); } };
+  if(state.flowFs&&stk) setFs(true); else document.documentElement.classList.remove('fs-lock');
   document.onkeydown=e=>{ if(e.key==='Escape'&&stk&&stk.classList.contains('flow-fs')&&!document.fullscreenElement) setFs(false); };
   let sx,sy,sl,st,down=false;
   c.onpointerdown=e=>{ if(e.pointerType!=='mouse') return; down=true; sx=e.clientX; sy=e.clientY; sl=c.scrollLeft; st=c.scrollTop; c.classList.add('drag'); };
