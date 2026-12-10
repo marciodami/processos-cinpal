@@ -321,7 +321,6 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .area-chips a b{font:700 12px var(--f-mono);color:var(--accent-ink);margin-left:6px}
 .tabhint{margin:-4px 0 2px}
 .print-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font:600 12.5px var(--f-body);cursor:pointer}
-.print-btn:hover{background:rgba(255,255,255,.16)}
 details.sub>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 8px 6px;font:600 11.5px/1.2 var(--f-body);letter-spacing:.8px;text-transform:uppercase;color:var(--soft);border-radius:6px}
 details.sub>summary::-webkit-details-marker{display:none}
 details.sub>summary::after{content:'';margin-left:auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
@@ -548,7 +547,8 @@ a.stat:hover .go{text-decoration:underline}
 .yrf button[aria-pressed="true"]{box-shadow:0 2px 0 var(--accent)}
 .est-mods{gap:10px}
 .print-btn{border:2px solid #fff;background:#fff;color:#1E252C;box-shadow:0 3px 0 var(--accent);font-weight:700;transition:transform .08s ease,box-shadow .08s ease}
-.print-btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--accent)}
+.print-btn:hover{background:#fff;color:#1E252C;transform:translateY(-1px);box-shadow:0 4px 0 var(--accent)}
+.print-btn:disabled{background:#fff;color:#1E252C;opacity:1;cursor:progress;transform:none}
 .print-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent)}
 @media (prefers-reduced-motion: reduce){.area-chips a,.area-toggle,.est-mods a,.est-chip,.est-status button,.est-dep button,.chips .chip,.tabs button,.yrf button,.print-btn{transition:none}}
 </style>
