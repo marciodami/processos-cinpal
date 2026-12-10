@@ -92,6 +92,46 @@ h1{font:800 clamp(28px,3.4vw,40px)/1.08 var(--f-display);letter-spacing:-.6px;ma
 h2{font:700 20px/1.2 var(--f-display);margin:0}
 h3{font:700 16px/1.25 var(--f-display);margin:0}
 .lede{font-size:16.5px;color:var(--soft);max-width:68ch;margin:0}
+.est-head{background:#242A30}
+.est-mods{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.est-mods a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px}
+.est-mods a .sig{font:700 11px/1 var(--f-mono);padding:4px 6px;border-radius:5px;background:var(--accent-tint);color:var(--accent-ink)}
+.est-mods a b{font:700 12px var(--f-mono);color:var(--muted)}
+.est-mods a[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)}
+.est-more{font-size:13px;color:var(--muted)}
+.est-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.est-figs div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.est-figs b{display:block;font:800 30px/1 var(--f-display);color:var(--accent-ink)}.est-figs span{font-size:13px;color:var(--soft)}
+.est-main{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;align-items:start}
+.est-map{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.est-maph{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.est-maph h2{font-size:18px;margin:0}
+.est-leg{display:flex;flex-wrap:wrap;gap:6px}
+.est-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:500 13px var(--f-body);cursor:pointer}
+.est-chip i{width:10px;height:10px;border-radius:50%}.est-chip[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
+.est-fig{position:relative;height:500px}.est-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.est-fig svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-family:var(--f-body)}
+.est-node{cursor:pointer}.est-node:hover circle{stroke-width:3}.est-node:focus-visible{outline:none}.est-node:focus-visible circle{stroke-width:4}
+.est-note{margin:0;padding:8px 16px;border-top:1px solid var(--line2)}
+.est-side{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;padding:16px 18px;position:sticky;top:14px}
+.est-num{font:800 44px/1 var(--f-display);color:var(--accent-ink)}
+.est-tag{display:inline-block;font:700 11.5px/1 var(--f-body);padding:5px 10px;border-radius:999px;color:#fff;margin-top:6px}
+.est-late{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;border:1px dashed var(--soft);margin-left:6px}
+.est-side h3{font-size:19px;margin:8px 0 2px;line-height:1.25}
+.est-side h4{font:700 11.5px/1.3 var(--f-body);letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:14px 0 5px}
+.est-side ul{margin:0;padding-left:18px;font-size:14.5px}.est-side li{margin:3px 0}.est-side p{margin:0;font-size:14.5px}
+.est-sap{background:var(--accent-tint);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 8px 8px 0}
+.est-areas,.est-dep,.est-status{display:flex;flex-wrap:wrap;gap:6px}
+.est-areas span{font-size:12.5px;border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+.est-dep button,.est-status button{min-height:34px;padding:5px 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:500 13.5px var(--f-body);cursor:pointer}
+.est-status button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.est-sec{display:flex;flex-direction:column;gap:8px}.est-sec h2{margin:0}.est-sec .note{margin:0}
+.est-mx th,.est-mx td{text-align:center;font-size:13.5px}.est-mx td:first-child,.est-mx th:first-child{text-align:left}
+.est-mx tbody tr{cursor:pointer}.est-mx tbody tr:hover,.est-mx tbody tr.on{background:var(--accent-tint)}
+.est-dot{display:inline-block;width:11px;height:11px;border-radius:50%}
+@media (max-width:900px){.est-main{grid-template-columns:minmax(0,1fr)}.est-side{position:static}.est-fig{height:600px}}
+@media (max-width:600px){.est-figs b{font-size:24px}.est-more{flex-basis:100%}}
+
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--muted-tint);color:var(--soft)}
 .yr{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font:700 11.5px/1.2 var(--f-mono);letter-spacing:.3px}
@@ -486,6 +526,7 @@ a.stat:hover .go{text-decoration:underline}
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
       <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
+      <a class="home-link" href="#estruturantes" id="estLink">Estruturantes</a>
       <div id="nav"></div>
       <div class="profile-wrap" id="profileWrap" hidden>
         <div class="profile-menu" id="profileMenu" role="dialog" aria-label="Perfil" hidden>
@@ -582,7 +623,7 @@ function navHTML(filter){
     return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${f?'':`<li><a class="all" href="#${modId(m)}">Ver todos os processos de ${esc(m.nome)} →</a></li>`}${body}</ul></details>`;
   }).join('')||'<div class="nav-empty"><img src="img/lupa.jpg" alt=""><span>Nenhum processo encontrado. Tente outra palavra.</span></div>';
 }
-function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); },0); })); document.querySelectorAll('#nav details.sub>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.openA.add(d.dataset.a):state.openA.delete(d.dataset.a); },0); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); }
+function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); },0); })); document.querySelectorAll('#nav details.sub>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.openA.add(d.dataset.a):state.openA.delete(d.dataset.a); },0); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); const el=$('#estLink'); if(el){ location.hash.startsWith('#estruturantes')?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'); } }
 
 const PIE_COLORS=['#EE5A24','#F7931E','#F2C14E','#4E8FB8','#2F5D7C','#6BB39B','#9B7BC4','#8C989F'];
 function modPie(){
@@ -1070,7 +1111,10 @@ async function baixarExcel(p,btn){
   finally{ btn.disabled=false; }
 }
 function route(){
-  const id=decodeURIComponent(location.hash.slice(1)); const p=DATA.find(x=>x.id===id);
+  const id=decodeURIComponent(location.hash.slice(1));
+  if(id==='estruturantes'||id.startsWith('estruturantes/')){ $('#view').innerHTML=estPage(id.split('/')[1]); renderNav(); mountEst(); $('#side').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false'); return; }
+  $('#view').onclick=null; $('#view').onkeydown=null; if(window.__estRO){ window.__estRO.disconnect(); window.__estRO=null; }
+  const p=DATA.find(x=>x.id===id);
   const mm=!p&&id.startsWith('mod-')?MODULES.find(m=>modId(m)===id.split('/')[0]):null;
   $('#view').innerHTML=p?proc(p):(mm?modPage(mm):home());
   if(mm&&id.includes('/')){ const t=document.getElementById('area-'+id.split('/')[1]); if(t) setTimeout(()=>t.scrollIntoView({block:'start'}),0); }
@@ -1084,6 +1128,69 @@ function route(){
   document.querySelectorAll('[data-setano]').forEach(b=>b.onclick=()=>setAno(state.ano===b.dataset.setano?'todos':b.dataset.setano));
   document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault(); const t=document.getElementById(a.dataset.jump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});});
   $('#side').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false');
+}
+
+/* ---------- Estruturantes: temas estruturantes por módulo ---------- */
+let EST=null, estLoading=false;
+const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras e estoques',SD:'Vendas','FI/CO':'Finanças e controladoria',GRC:'GRC',TI:'TI'};
+const EST_COR=['#2F5D7C','#4E8FB8','#E8611A','#5E9E7E'];
+const estSt=m=>{ try{ return JSON.parse(localStorage.getItem('est-'+m)||'{}'); }catch(e){ return {}; } };
+let estSel={}, estFilt={};
+function estPage(mod){
+  if(!EST){ if(!estLoading){ estLoading=true; fetch('estruturantes.json').then(r=>r.json()).then(j=>{EST=j; if(location.hash.startsWith('#estruturantes')) route();}).catch(()=>{ $('#view').innerHTML='<div class="panel empty">Não foi possível carregar os temas estruturantes. Recarregue a página.</div>'; }); }
+    return '<div class="panel empty">Carregando os temas estruturantes…</div>'; }
+  const mods=Object.keys(EST); if(!mods.includes(mod)) mod=mods[0];
+  const D=EST[mod], st=estSt(mod), dec=D.P.filter(p=>st[p.n]===2).length, U=D.unid, Us=U+'s';
+  if(!estSel[mod]) estSel[mod]=D.L[0][0];
+  return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Estruturantes</span></nav>
+  <section class="phead est-head"><p class="eyebrow">Projeto SAP S/4HANA</p><h1>Temas estruturantes</h1>
+  <p class="lede">As grandes decisões de cada módulo que precisam estar fechadas antes do desenho da solução: quem é dono do quê, quais regras valem para todas as plantas e qual é o padrão SAP recomendado. Clique em um ${U} no mapa para ver o que definir, o impacto e as áreas envolvidas.</p></section>
+  <nav class="est-mods" aria-label="Módulos">${mods.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig">${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}<span class="est-more">Os demais módulos entram aqui conforme os temas forem definidos.</span></nav>
+  <div class="est-figs"><div><b>${D.P.length}</b><span>${U==='ponto'?'Pontos estruturantes':'Temas estruturantes'}</span></div><div><b>${Object.keys(D.G).length}</b><span>Grupos</span></div><div><b id="estDec">${dec}</b><span>Decididos</span></div></div>
+  <div class="est-main"><section class="est-map"><div class="est-maph"><h2>Mapa de dependências</h2><div class="est-leg" id="estLeg"></div></div><div class="est-fig"><svg id="estSvg" role="img" aria-label="Mapa dos ${Us} estruturantes de ${esc(mod)} e suas dependências"></svg></div>${D.nota?`<p class="note est-note">${esc(D.nota)}</p>`:''}<p class="note est-note">A seta indica dependência: o ${U} de origem precisa estar definido para sustentar o seguinte.</p></section>
+  <aside class="est-side" id="estSide" aria-live="polite"></aside></div>
+  <section class="est-sec"><h2>${esc(D.matriz)}</h2><p class="note">Matriz de áreas envolvidas em cada ${U}. Clique em uma linha para abrir a ficha.</p><div class="tbl-wrap"><table class="est-mx" id="estMx"></table></div><p class="note">As áreas envolvidas foram lidas a partir do texto de cada ${U} e devem ser validadas com os responsáveis. O status da decisão fica salvo só neste navegador.</p></section>
+  <section class="est-sec"><h2>Considerações finais</h2><p class="lede">${esc(D.final)}</p></section>`;
+}
+function mountEst(){
+  const svg=document.getElementById('estSvg'); if(!svg||!EST) return;
+  const mods=Object.keys(EST); let mod=decodeURIComponent((location.hash.split('/')[1])||''); if(!mods.includes(mod)) mod=mods[0];
+  const D=EST[mod], gk=Object.keys(D.G), col=g=>EST_COR[gk.indexOf(g)%EST_COR.length], byN=n=>D.P.find(p=>p.n===n), U=D.unid;
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight; if(!W) return; const v=W<560,pos={}, sel=estSel[mod], filt=estFilt[mod], st=estSt(mod);
+    D.L.forEach((layer,li)=>layer.forEach((n,ni)=>{ const a=(li+.5)/D.L.length,b=(ni+.5)/layer.length; pos[n]=v?{x:30+b*(W-60),y:40+a*(H-80)}:{x:70+a*(W-140),y:40+b*(H-80)}; }));
+    const r=v?20:24, on=p=>!filt||p.g===filt, rel=new Set([sel]); D.E.forEach(([a,b])=>{ if(a===sel) rel.add(b); if(b===sel) rel.add(a); });
+    let h=`<defs><marker id="estAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="estArA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>`;
+    if(!v) D.camadas.forEach((t,i)=>{ h+=`<text x="${70+(i+.5)/D.L.length*(W-140)}" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--muted)" style="stroke:none">${esc(t)}</text>`; });
+    D.E.forEach(([a,b])=>{ const p=pos[a],q=pos[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d, x1=p.x+ux*r,y1=p.y+uy*r,x2=q.x-ux*(r+4),y2=q.y-uy*(r+4);
+      const hot=a===sel||b===sel, dim=filt&&!(on(byN(a))&&on(byN(b)));
+      const c=v?`M${x1} ${y1}C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`:`M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}`;
+      h+=`<path d="${c}" fill="none" stroke="${hot?'var(--accent)':'var(--muted)'}" stroke-width="${hot?2.5:1.2}" opacity="${dim?.15:hot?1:.5}" marker-end="url(#${hot?'estArA':'estAr'})"/>`; });
+    D.P.forEach(p=>{ const o=pos[p.n],act=p.n===sel,fade=(filt&&!on(p))?.25:(rel.has(p.n)?1:.72);
+      const lab=v?'':`<text x="${o.x}" y="${o.y+r+17}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${esc(p.s)}</text>`;
+      h+=`<g class="est-node" data-n="${p.n}" tabindex="0" role="button" aria-label="${U==='ponto'?'Ponto':'Tema'} ${p.n}: ${esc(p.t)}" opacity="${fade}"><circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${act?col(p.g):'var(--panel)'}" stroke="${col(p.g)}" stroke-width="2"${p.late?' stroke-dasharray="5 3"':''}/>${st[p.n]===2?`<circle cx="${o.x+r*.72}" cy="${o.y-r*.72}" r="6" fill="var(--ok)" stroke="var(--panel)" stroke-width="2"/>`:''}<text x="${o.x}" y="${o.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${act?'#fff':col(p.g)}" style="stroke:none">${p.n}</text>${lab}</g>`; });
+    svg.innerHTML=h;
+  };
+  const side=()=>{ const sel=estSel[mod], p=byN(sel), st=estSt(mod), up=D.E.filter(e=>e[1]===sel).map(e=>e[0]), dn=D.E.filter(e=>e[0]===sel).map(e=>e[1]);
+    const btn=n=>`<button type="button" data-estgo="${n}">${n}. ${esc(byN(n).s)}</button>`; const ST=['Não iniciado','Em discussão','Decidido'];
+    document.getElementById('estSide').innerHTML=`<div class="est-num">${p.n}</div><span class="est-tag" style="background:${col(p.g)}">${esc(D.G[p.g].n)}</span>${p.late?'<span class="est-late">Incluído depois</span>':''}
+      <h3>${esc(p.t)}</h3><h4>O que definir</h4><ul>${p.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Impacto</h4><p>${esc(p.im)}</p>
+      <h4>Recomendação padrão SAP</h4><p class="est-sap">${esc(p.sap)}</p><h4>Áreas envolvidas</h4><div class="est-areas">${p.a.map(i=>`<span>${esc(D.AREAS[i])}</span>`).join('')}</div>
+      ${up.length?`<h4>Depende de</h4><div class="est-dep">${up.map(btn).join('')}</div>`:''}${dn.length?`<h4>Sustenta</h4><div class="est-dep">${dn.map(btn).join('')}</div>`:''}
+      <h4>Status da decisão</h4><div class="est-status">${ST.map((s,i)=>`<button type="button" data-estst="${i}" aria-pressed="${(st[p.n]||0)===i}">${s}</button>`).join('')}</div>`; };
+  const legend=()=>{ const f=estFilt[mod]; document.getElementById('estLeg').innerHTML=`<button type="button" class="est-chip" data-estf="" aria-pressed="${!f}">Todos</button>`+gk.map(k=>`<button type="button" class="est-chip" data-estf="${k}" aria-pressed="${f===k}"><i style="background:${col(k)}"></i>${esc(D.G[k].n)}</button>`).join(''); };
+  const matrix=()=>{ const sel=estSel[mod]; document.getElementById('estMx').innerHTML=`<thead><tr><th>${U==='ponto'?'Ponto':'Tema'}</th>${D.AREAS.map(a=>`<th>${esc(a)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
+    D.P.map(p=>`<tr data-estgo="${p.n}" class="${p.n===sel?'on':''}"><td><b>${p.n}.</b> ${esc(p.s)}${p.late?' *':''}</td>${D.AREAS.map((a,i)=>`<td>${p.a.includes(i)?`<span class="est-dot" style="background:${col(p.g)}" aria-label="Sim"></span>`:''}</td>`).join('')}<td>${p.a.length}</td></tr>`).join('')+'</tbody>'; };
+  const all=()=>{ draw(); side(); legend(); matrix(); const st=estSt(mod); const d=document.getElementById('estDec'); if(d) d.textContent=D.P.filter(p=>st[p.n]===2).length; };
+  const go=n=>{ estSel[mod]=n; if(estFilt[mod]&&byN(n).g!==estFilt[mod]) estFilt[mod]=null; all(); };
+  const view=$('#view');
+  view.onclick=e=>{ const g=e.target.closest('[data-estgo],.est-node,[data-estf],[data-estst]'); if(!g) return;
+    if(g.dataset.estst!==undefined){ const st=estSt(mod); st[estSel[mod]]=+g.dataset.estst; try{ localStorage.setItem('est-'+mod,JSON.stringify(st)); }catch(x){} all(); return; }
+    if(g.dataset.estf!==undefined){ const f=g.dataset.estf||null; estFilt[mod]=f; if(f&&byN(estSel[mod]).g!==f) estSel[mod]=D.P.find(p=>p.g===f).n; all(); return; }
+    go(+(g.dataset.estgo||g.dataset.n)); if(g.dataset.estgo&&!g.closest('.est-side')&&innerWidth<900) document.getElementById('estSide').scrollIntoView({behavior:'smooth',block:'start'}); };
+  view.onkeydown=e=>{ const g=e.target.closest&&e.target.closest('.est-node'); if(g&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); go(+g.dataset.n); } };
+  if(window.__estRO) window.__estRO.disconnect(); window.__estRO=new ResizeObserver(draw); window.__estRO.observe(svg);
+  all();
 }
 function rerender(p){ const y=window.scrollY; route(); window.scrollTo(0,y); }
 window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
