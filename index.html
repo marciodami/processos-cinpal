@@ -120,6 +120,10 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .est-mods a b{font:700 12px var(--f-mono);color:var(--muted)}
 .est-mods a[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)}
 .est-more{font-size:13px;color:var(--muted)}
+.est-fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 14px}
+.est-fbar .est-glab{margin:0 6px 0 0}
+.est-mods a.est-zero{opacity:.45}
+.est-mx tr.est-off{opacity:.35}
 .est-grp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
 .est-gbox{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px 14px}
 .est-glab{font:700 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
@@ -1307,6 +1311,10 @@ const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras',SD:
 const EST_FASES=['DIS','PRE','REA','DEP','RUN'];
 const EST_COR=['#7B5CC4','#2E9BD6','#E8611A','#3FA66B'];
 const estMods=()=>[...Object.keys(EST).filter(m=>!EST_FASES.includes(m)).sort((a,b)=>(EST_MOD[a]||a).localeCompare(EST_MOD[b]||b,'pt')),...EST_FASES.filter(m=>EST[m])];
+const EST_FASE_NOME={DIS:'Discover',PRE:'Prepare',EXP:'Explore',REA:'Realize',DEP:'Deploy',RUN:'Run'};
+const estFaseDe=p=>EST_FASE_NOME[((p.ids||[])[0]||'').slice(0,3)]||'';
+let estFase=''; try{ estFase=localStorage.getItem('est-fase')||''; }catch(e){}
+const estOk=p=>!estFase||(p.ids||[]).some(i=>EST_FASE_NOME[i.slice(0,3)]===estFase);
 const estSt=m=>{ try{ return JSON.parse(localStorage.getItem('est-'+m)||'{}'); }catch(e){ return {}; } };
 let estSel={}, estFilt={};
 function estPage(mod){
@@ -1318,7 +1326,8 @@ function estPage(mod){
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Dados estruturantes</span></nav>
   <section class="phead est-head"><p class="eyebrow">Projeto SAP S/4HANA</p><h1>Dados estruturantes</h1>
   <p class="lede">As grandes decisões de cada módulo que precisam estar fechadas antes do desenho da solução: quem é dono do quê, quais regras valem para todas as plantas e qual é o padrão SAP recomendado, organizadas por módulo e pelas fases do projeto (SAP Activate). Clique em um ${U} no mapa para ver o que definir, o impacto e as áreas envolvidas.</p></section>
-  <div class="est-grp">${[['Módulos',mods.filter(m=>!EST_FASES.includes(m))],['Fases do projeto (SAP Activate)',mods.filter(m=>EST_FASES.includes(m))]].filter(g=>g[1].length).map(([lab,ms])=>`<section class="est-gbox"><h2 class="est-glab">${lab}</h2><nav class="est-mods" aria-label="${lab}">${ms.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig" ${sigSt(m)}>${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}</nav></section>`).join('')}</div>
+  <div class="est-grp">${[['Módulos',mods.filter(m=>!EST_FASES.includes(m))],['Fases do projeto (SAP Activate)',mods.filter(m=>EST_FASES.includes(m))]].filter(g=>g[1].length).map(([lab,ms])=>`<section class="est-gbox"><h2 class="est-glab">${lab}</h2><nav class="est-mods" aria-label="${lab}">${ms.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''} class="${estFase&&!EST[m].P.some(estOk)?'est-zero':''}"><span class="sig" ${sigSt(m)}>${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.filter(estOk).length}</b></a>`).join('')}</nav></section>`).join('')}</div>
+  <div class="est-fbar" role="group" aria-label="Filtrar por fase"><span class="est-glab">Filtrar por fase</span><button type="button" class="est-chip" data-estfase="" aria-pressed="${!estFase}">Todas</button>${Object.values(EST_FASE_NOME).map(f=>`<button type="button" class="est-chip" data-estfase="${f}" aria-pressed="${estFase===f}">${f}</button>`).join('')}${estFase?`<span class="note">${D.P.filter(estOk).length} de ${D.P.length} ${Us} de ${esc(EST_MOD[mod]||mod)} na fase ${estFase}</span>`:''}</div>
   <div class="est-figs"><div><b>${D.P.length}</b><span>${U==='ponto'?'Pontos estruturantes':'Temas estruturantes'}</span></div><div><b>${Object.keys(D.G).length}</b><span>Grupos</span></div><div><b id="estDec">${dec}</b><span>Decididos</span></div></div>
   <div class="est-main"><section class="est-map"><div class="est-maph"><h2>Mapa de dependências</h2><div class="est-leg" id="estLeg"></div></div><div class="est-fig"><svg id="estSvg" role="img" aria-label="Mapa dos ${Us} estruturantes de ${esc(mod)} e suas dependências"></svg></div>${D.nota?`<p class="note est-note">${esc(D.nota)}</p>`:''}<p class="note est-note">A seta indica dependência: o ${U} de origem precisa estar definido para sustentar o seguinte.</p></section>
   <aside class="est-side" id="estSide" aria-live="polite"></aside></div>
@@ -1337,11 +1346,11 @@ function mountEst(){
   const draw=()=>{
     const W=svg.clientWidth,H=svg.clientHeight; if(!W) return; const v=W<560,pos={}, sel=estSel[mod], filt=estFilt[mod], st=estSt(mod);
     const lx=v?14:110; D.L.forEach((layer,li)=>layer.forEach((n,ni)=>{ const a=(li+.5)/D.L.length,b=(ni+.5)/layer.length; pos[n]={x:lx+16+b*(W-lx-32),y:16+a*(H-46)}; }));
-    const r=v?20:24, on=p=>!filt||p.g===filt, rel=new Set([sel]); D.E.forEach(([a,b])=>{ if(a===sel) rel.add(b); if(b===sel) rel.add(a); });
+    const r=v?20:24, on=p=>(!filt||p.g===filt)&&estOk(p), rel=new Set([sel]); D.E.forEach(([a,b])=>{ if(a===sel) rel.add(b); if(b===sel) rel.add(a); });
     let h=`<defs><marker id="estAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="estArA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>`;
     if(!v) D.camadas.forEach((t,i)=>{ const y=16+(i+.5)/D.L.length*(H-46); h+=`<line x1="12" x2="${W-12}" y1="${(16+(i+1)/D.L.length*(H-46)).toFixed(1)}" y2="${(16+(i+1)/D.L.length*(H-46)).toFixed(1)}" stroke="var(--line2)" stroke-dasharray="3 5" ${i===D.L.length-1?'opacity="0"':''}/><text x="16" y="${y+4}" font-size="12" font-weight="700" letter-spacing=".8" fill="var(--muted)" style="stroke:none;text-transform:uppercase">${esc(t.toUpperCase())}</text>`; });
     const lay={}; D.L.forEach((l,i)=>l.forEach(n=>lay[n]=i)); const rowY=i=>16+(i+.5)/D.L.length*(H-46);
-    D.E.forEach(([a,b])=>{ const p=pos[a],q=pos[b], hot=a===sel||b===sel, dim=filt&&!(on(byN(a))&&on(byN(b)));
+    D.E.forEach(([a,b])=>{ const p=pos[a],q=pos[b], hot=a===sel||b===sel, dim=(filt||estFase)&&!(on(byN(a))&&on(byN(b)));
       let c;
       if(lay[a]===lay[b]){ const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d; c=`M${p.x+ux*r} ${p.y+uy*r}L${q.x-ux*(r+4)} ${q.y-uy*(r+4)}`; }
       else { const pts=[{x:p.x,y:p.y+r}]; const la=lay[a], lb=lay[b];
@@ -1351,7 +1360,7 @@ function mountEst(){
         pts.push({x:q.x,y:q.y-r-4});
         c=`M${pts[0].x} ${pts[0].y}`; for(let i=1;i<pts.length;i++){ const P=pts[i-1],Q=pts[i],m=(P.y+Q.y)/2; c+=`C${P.x} ${m} ${Q.x} ${m} ${Q.x} ${Q.y}`; } }
       h+=`<path d="${c}" fill="none" stroke="${hot?'var(--accent)':'var(--muted)'}" stroke-width="${hot?2.5:1.2}" opacity="${dim?.15:hot?1:.5}" marker-end="url(#${hot?'estArA':'estAr'})"/>`; });
-    D.P.forEach(p=>{ const o=pos[p.n],act=p.n===sel,fade=(filt&&!on(p))?.25:(rel.has(p.n)?1:.72);
+    D.P.forEach(p=>{ const o=pos[p.n],act=p.n===sel,fade=!on(p)?.2:(rel.has(p.n)?1:.72);
       const maxc=Math.max(8,Math.floor(((W-lx-32)/D.L[lay[p.n]].length-8)/6.6)); const ws=p.s.split(' '), ln=['']; ws.forEach(w=>{ const t=ln[ln.length-1]; if(t&&(t+' '+w).length>maxc) ln.push(w); else ln[ln.length-1]=t?t+' '+w:w; });
       const lab=v?'':`<text x="${o.x}" y="${o.y+r+17}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ln.map((t,i)=>`<tspan x="${o.x}" dy="${i?15:0}">${esc(t)}</tspan>`).join('')}</text>`;
       h+=`<g class="est-node" data-n="${p.n}" tabindex="0" role="button" aria-label="${U==='ponto'?'Ponto':'Tema'} ${p.n}: ${esc(p.t)}" opacity="${fade}"><circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${act?col(p.g):'var(--panel)'}" stroke="${col(p.g)}" stroke-width="2"${p.late?' stroke-dasharray="5 3"':''}/>${st[p.n]===2?`<circle cx="${o.x+r*.72}" cy="${o.y-r*.72}" r="6" fill="var(--ok)" stroke="var(--panel)" stroke-width="2"/>`:''}<text x="${o.x}" y="${o.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${act?'#fff':col(p.g)}" style="stroke:none">${p.n}</text>${lab}</g>`; });
@@ -1366,11 +1375,12 @@ function mountEst(){
       <h4>Status da decisão</h4><div class="est-status">${ST.map((s,i)=>`<button type="button" data-estst="${i}" aria-pressed="${(st[p.n]||0)===i}">${s}</button>`).join('')}</div>${estPlano(p)}`; };
   const legend=()=>{ const f=estFilt[mod]; document.getElementById('estLeg').innerHTML=`<button type="button" class="est-chip" data-estf="" aria-pressed="${!f}">Todos</button>`+gk.map(k=>`<button type="button" class="est-chip" data-estf="${k}" aria-pressed="${f===k}"><i style="background:${col(k)}"></i>${esc(D.G[k].n)}</button>`).join(''); };
   const matrix=()=>{ const sel=estSel[mod]; document.getElementById('estMx').innerHTML=`<thead><tr><th>${U==='ponto'?'Ponto':'Tema'}</th>${D.AREAS.map(a=>`<th>${esc(a)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
-    D.P.map(p=>`<tr data-estgo="${p.n}" class="${p.n===sel?'on':''}"><td><b>${p.n}.</b> ${esc(p.s)}${p.late?' *':''}</td>${D.AREAS.map((a,i)=>`<td>${p.a.includes(i)?`<span class="est-dot" style="background:${col(p.g)}" aria-label="Sim"></span>`:''}</td>`).join('')}<td>${p.a.length}</td></tr>`).join('')+'</tbody>'; };
+    D.P.map(p=>`<tr data-estgo="${p.n}" class="${p.n===sel?'on':''}${estOk(p)?'':' est-off'}"><td><b>${p.n}.</b> ${esc(p.s)}${p.late?' *':''}</td>${D.AREAS.map((a,i)=>`<td>${p.a.includes(i)?`<span class="est-dot" style="background:${col(p.g)}" aria-label="Sim"></span>`:''}</td>`).join('')}<td>${p.a.length}</td></tr>`).join('')+'</tbody>'; };
   const all=()=>{ draw(); side(); legend(); matrix(); const st=estSt(mod); const d=document.getElementById('estDec'); if(d) d.textContent=D.P.filter(p=>st[p.n]===2).length; };
   const go=n=>{ estSel[mod]=n; if(estFilt[mod]&&byN(n).g!==estFilt[mod]) estFilt[mod]=null; all(); };
   const view=$('#view');
-  view.onclick=e=>{ const g=e.target.closest('[data-estgo],.est-node,[data-estf],[data-estst]'); if(!g) return;
+  view.onclick=e=>{ const g=e.target.closest('[data-estgo],.est-node,[data-estf],[data-estst],[data-estfase]'); if(!g) return;
+    if(g.dataset.estfase!==undefined){ estFase=g.dataset.estfase; try{ localStorage.setItem('est-fase',estFase); }catch(x){} const f=D.P.find(estOk); if(f&&!estOk(byN(estSel[mod]))) estSel[mod]=f.n; rerender(); return; }
     if(g.dataset.estst!==undefined){ const st=estSt(mod); st[estSel[mod]]=+g.dataset.estst; try{ localStorage.setItem('est-'+mod,JSON.stringify(st)); }catch(x){} all(); return; }
     if(g.dataset.estf!==undefined){ const f=g.dataset.estf||null; estFilt[mod]=f; if(f&&byN(estSel[mod]).g!==f) estSel[mod]=D.P.find(p=>p.g===f).n; all(); return; }
     go(+(g.dataset.estgo||g.dataset.n)); if(g.dataset.estgo&&!g.closest('.est-side')&&innerWidth<900) document.getElementById('estSide').scrollIntoView({behavior:'smooth',block:'start'}); };
