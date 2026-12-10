@@ -100,6 +100,10 @@ button{font:inherit;color:inherit}
 .lines .ln{font:600 12px var(--f-mono);color:var(--accent-ink)}
 .home-link{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:7px;text-decoration:none;font-weight:600;font-size:14px}
 .home-link[aria-current="page"]{background:var(--accent-tint);color:var(--accent-ink)}
+.todos-bar{display:flex;flex-direction:column;gap:12px;margin:6px 0 8px}
+.todos-bar input{max-width:460px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.todos-mod{scroll-margin-top:70px}
+.todos-ah{font-size:14px;margin:18px 0 8px;color:var(--soft);font-weight:600}
 /* main */
 main{min-width:0;padding-block:28px 64px;padding-left:max(16px,clamp(16px,3vw,44px));padding-right:max(16px,env(safe-area-inset-right,0px),clamp(16px,3vw,44px))}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
@@ -607,6 +611,7 @@ a.stat:hover .go{text-decoration:underline}
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
       <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
+      <a class="home-link" href="#todos" id="todosLink">Todos os processos</a>
       <details class="cat" id="catAsis" open><summary><span class="cat-e" aria-hidden="true">🗂️</span>Processos AS-IS<span class="cnt" id="asisCnt"></span></summary><div id="nav"></div></details>
       <details class="cat" id="catEst"><summary><span class="cat-e" aria-hidden="true">🏛️</span>Dados estruturantes<span class="cnt" id="estCnt"></span></summary><div id="navEst"></div></details>
       <div class="profile-wrap" id="profileWrap" hidden>
@@ -726,6 +731,18 @@ const modId=m=>'mod-'+m.sigla.replace('/','');
 const areaSlug=a=>a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const modOf=p=>MODULES.find(m=>m.sigla===p.modulo);
 function cardHTML(p){ return `<a class="card${p.pendente?' pend':''} y${p.ano}" href="#${p.id}"><div class="meta">${yrBadge(p)}<i class="dot ${compCls(p)}" title="${compTitle(p)}" style="margin-left:auto"></i></div><h3>${esc(p.titulo)}</h3></a>`; }
+function todosPage(){
+  const ps=DATA.filter(yrOk), mods=MODULES.filter(m=>ps.some(p=>p.modulo===m.sigla));
+  return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Todos os processos</span></nav>
+  <div class="mod-h" style="border-top:0;margin-top:0;padding-top:0"><h2>Todos os processos</h2><span class="note" id="todosN">${ps.length} processo${ps.length===1?'':'s'}${state.ano!=='todos'?' de '+state.ano:''}</span></div>
+  <div class="todos-bar"><input type="search" id="fTodos" placeholder="Filtrar por nome, área ou key user…" aria-label="Filtrar processos" autocomplete="off">
+  <nav class="area-chips" aria-label="Módulos">${mods.map(m=>`<a href="#todos" data-jump="tm-${m.sigla.replace('/','')}">${esc(m.curto||m.nome)}<b>${ps.filter(p=>p.modulo===m.sigla).length}</b></a>`).join('')}</nav></div>
+  ${mods.map(m=>{ const mp=ps.filter(p=>p.modulo===m.sigla);
+    return `<section class="todos-mod" id="tm-${m.sigla.replace('/','')}"><div class="mod-h"><span class="sig" ${sigSt(m.sigla)}>${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${mp.length} processo${mp.length===1?'':'s'}</span></div>
+    ${m.areas.filter(a=>mp.some(p=>p.grupo===a)).map(a=>{ const it=mp.filter(p=>p.grupo===a);
+      return `<div class="todos-area"><h3 class="todos-ah">${esc(a)} <span class="note">${it.length}</span></h3><div class="cards">${it.map(p=>cardHTML(p).replace('<a class="card',`<a data-busca="${esc([p.titulo,a,m.nome,m.sigla,p.keyuser||''].join(' ').toLowerCase())}" class="card`)).join('')}</div></div>`;}).join('')}</section>`;}).join('')||'<div class="panel empty">Nenhum processo com o filtro atual.</div>'}
+  <div class="panel empty" id="todosVazio" hidden>Nenhum processo encontrado. Tente outra palavra.</div>`;
+}
 function modPage(m,area){
   const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p));
   const areas=m.areas.filter(a=>mp.some(p=>p.grupo===a));
@@ -835,7 +852,7 @@ function home(){
   return `<div class="heroWrap"><section class="hero"><img class="hero-logo" src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="" width="400" height="117"><p class="eyebrow">Fase Prepare · SAP S/4HANA</p><h1>Processos Cinpal</h1>
   <p>Os processos AS-IS das áreas da Cinpal, organizados por módulo do SAP. Cada processo abre separado, com o fluxo, as regras de negócio, o RACI, o SIPOC, os dados usados hoje e o que o padrão SAP oferece. É o retrato de como a Cinpal trabalha hoje, ponto de partida para os workshops do Explore.</p></section></div>
   <div class="stats">
-    <div class="stat"><b>${DATA.length}</b><span>processos AS-IS no site</span></div>
+    <a class="stat" href="#todos"><b>${DATA.length}</b><span>processos AS-IS no site</span><span class="go">Ver todos →</span></a>
     <div class="stat"><b>${flows}</b><span>fluxos desenhados no site</span></div>
     <button type="button" class="stat" data-setano="2026"><b>${DATA.filter(p=>p.ano===2026).length}<span class="yr y2026">2026</span></b><span>processos mapeados em 2026 (projeto atual)</span><span class="go">${state.ano==='2026'?'Filtro ativo · mostrar todos':'Mostrar só 2026 →'}</span></button>
     <button type="button" class="stat" data-setano="2025"><b>${DATA.filter(p=>p.ano===2025).length}<span class="yr y2025">2025</span></b><span>processos mapeados em 2025 (a revisar)</span><span class="go">${state.ano==='2025'?'Filtro ativo · mostrar todos':'Mostrar só 2025 →'}</span></button>
@@ -1206,7 +1223,13 @@ function route(){
   $('#view').onclick=null; $('#view').onkeydown=null; if(window.__estRO){ window.__estRO.disconnect(); window.__estRO=null; }
   const p=DATA.find(x=>x.id===id);
   const mm=!p&&id.startsWith('mod-')?MODULES.find(m=>modId(m)===id.split('/')[0]):null;
-  $('#view').innerHTML=p?proc(p):(mm?modPage(mm):home());
+  const todos=id==='todos';
+  $('#view').innerHTML=todos?todosPage():p?proc(p):(mm?modPage(mm):home());
+  if(todos){ const f=$('#fTodos'), sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    f.oninput=()=>{ const q=sem(f.value.trim().toLowerCase()); let n=0;
+      document.querySelectorAll('.todos-area').forEach(ar=>{ let k=0; ar.querySelectorAll('.card').forEach(c=>{ const ok=!q||sem(c.dataset.busca).includes(q); c.hidden=!ok; if(ok) k++; }); ar.hidden=!k; n+=k; });
+      document.querySelectorAll('.todos-mod').forEach(se=>{ se.hidden=![...se.querySelectorAll('.todos-area')].some(a=>!a.hidden); });
+      $('#todosVazio').hidden=n>0; }; }
   if(mm&&id.includes('/')){ const t=document.getElementById('area-'+id.split('/')[1]); if(t){ t.open=true; state.secOpen.add(t.dataset.sec); setTimeout(()=>t.scrollIntoView({block:'start'}),0); } }
   if(mm){ const syncChip=d=>{ const c=document.querySelector(`.area-chips a[data-chip="${d.id.slice(5)}"]`); if(c&&c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed',String(d.open)); };
     document.querySelectorAll('.area-chips a[aria-pressed]').forEach(c=>c.onclick=e=>{ e.preventDefault(); const d=document.getElementById('area-'+c.dataset.chip); if(!d) return;
@@ -1215,6 +1238,7 @@ function route(){
     document.querySelectorAll('details.area-sec').forEach(d=>d.addEventListener('toggle',()=>{ syncChip(d); d.open?state.secOpen.add(d.dataset.sec):state.secOpen.delete(d.dataset.sec); const b=$('.area-toggle'); if(b){ const all=[...document.querySelectorAll('details.area-sec')].every(x=>x.open); b.dataset.areaall=all?'0':'1'; b.textContent=all?'Recolher todas':'Abrir todas'; } }));
     const tb=$('.area-toggle'); if(tb) tb.onclick=()=>{ const abrir=tb.dataset.areaall==='1'; document.querySelectorAll('details.area-sec').forEach(d=>{ d.open=abrir; }); }; }
   renderNav();
+  { const tl=$('#todosLink'); if(tl){ if(id==='todos') tl.setAttribute('aria-current','page'); else tl.removeAttribute('aria-current'); } }
   if(p){
     document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab[p.id]=b.dataset.tab; try{localStorage.setItem('tab',b.dataset.tab)}catch(e){} rerender(p);});
     document.querySelectorAll('[data-diag]').forEach(b=>b.onclick=()=>{state.diag[p.id]=+b.dataset.diag; rerender(p);});

@@ -14,7 +14,7 @@ function pl(n,one,many){ return n+' '+(+n===1?one:many); }
 var D={
 /* barra lateral e geral */
 'Processos · AS-IS':'Processes · AS-IS','Processos AS-IS':'AS-IS processes','Processos':'Processes','Dados estruturantes':'Key design decisions',
-'Visão geral':'Overview','Buscar processo, ator, campo…':'Search process, actor, field…','Buscar processo':'Search process',
+'Visão geral':'Overview','Todos os processos':'All processes','Ver todos →':'See all →','Filtrar por nome, área ou key user…':'Filter by name, area or key user…','Filtrar processos':'Filter processes','Nenhum processo com o filtro atual.':'No processes with the current filter.','Buscar processo, ator, campo…':'Search process, actor, field…','Buscar processo':'Search process',
 'Filtrar por ano do mapeamento':'Filter by mapping year','Todos':'All','Acesso protegido pelo Cloudflare Access.':'Access protected by Cloudflare Access.',
 'Sair do site':'Sign out','Meu perfil':'My profile','Perfil':'Profile','Usuário':'User',
 'Fixar a barra lateral':'Pin the sidebar','Fixar a barra lateral aberta':'Pin the sidebar open','Soltar a barra lateral (recolher)':'Unpin the sidebar (collapse)','Soltar a barra lateral':'Unpin the sidebar',
