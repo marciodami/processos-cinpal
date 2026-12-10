@@ -120,6 +120,10 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .est-mods a b{font:700 12px var(--f-mono);color:var(--muted)}
 .est-mods a[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)}
 .est-more{font-size:13px;color:var(--muted)}
+.est-grp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.est-gbox{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px 14px}
+.est-glab{font:700 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+@media (max-width:1100px){.est-grp{grid-template-columns:1fr}}
 .nav-sub{margin:10px 8px 4px;font:700 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .est-ids{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.est-ids span{font:600 11.5px/1 var(--f-mono);padding:5px 8px;border-radius:6px;background:var(--muted-tint,var(--line2));color:var(--soft)}
 .est-plano{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.est-plano summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent-ink)}
@@ -1314,7 +1318,7 @@ function estPage(mod){
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Dados estruturantes</span></nav>
   <section class="phead est-head"><p class="eyebrow">Projeto SAP S/4HANA</p><h1>Dados estruturantes</h1>
   <p class="lede">As grandes decisões de cada módulo que precisam estar fechadas antes do desenho da solução: quem é dono do quê, quais regras valem para todas as plantas e qual é o padrão SAP recomendado, organizadas por módulo e pelas fases do projeto (SAP Activate). Clique em um ${U} no mapa para ver o que definir, o impacto e as áreas envolvidas.</p></section>
-  <nav class="est-mods" aria-label="Módulos e fases">${mods.map(m=>`${m===EST_FASES.find(f=>EST[f])?'<span class="est-more">Fases do projeto:</span>':''}<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig" ${sigSt(m)}>${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}</nav>
+  <div class="est-grp">${[['Módulos',mods.filter(m=>!EST_FASES.includes(m))],['Fases do projeto (SAP Activate)',mods.filter(m=>EST_FASES.includes(m))]].filter(g=>g[1].length).map(([lab,ms])=>`<section class="est-gbox"><h2 class="est-glab">${lab}</h2><nav class="est-mods" aria-label="${lab}">${ms.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig" ${sigSt(m)}>${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}</nav></section>`).join('')}</div>
   <div class="est-figs"><div><b>${D.P.length}</b><span>${U==='ponto'?'Pontos estruturantes':'Temas estruturantes'}</span></div><div><b>${Object.keys(D.G).length}</b><span>Grupos</span></div><div><b id="estDec">${dec}</b><span>Decididos</span></div></div>
   <div class="est-main"><section class="est-map"><div class="est-maph"><h2>Mapa de dependências</h2><div class="est-leg" id="estLeg"></div></div><div class="est-fig"><svg id="estSvg" role="img" aria-label="Mapa dos ${Us} estruturantes de ${esc(mod)} e suas dependências"></svg></div>${D.nota?`<p class="note est-note">${esc(D.nota)}</p>`:''}<p class="note est-note">A seta indica dependência: o ${U} de origem precisa estar definido para sustentar o seguinte.</p></section>
   <aside class="est-side" id="estSide" aria-live="polite"></aside></div>
