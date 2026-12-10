@@ -62,7 +62,7 @@ button{font:inherit;color:inherit}
 .acc>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
 .acc[open]>summary::after{transform:rotate(45deg)}
 .acc .nav{padding:0 0 10px}
-.acc>summary .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:#fff;background:var(--brand-grad);padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
+.acc>summary .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
 .acc>summary .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cat{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
 .cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:7px;font:700 11px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);user-select:none}
@@ -75,7 +75,7 @@ button{font:inherit;color:inherit}
 .acc-row{display:flex;align-items:center;gap:10px;padding:12px 8px;border-radius:7px;font:700 13px/1.1 var(--f-display);letter-spacing:1.3px;text-transform:uppercase;color:var(--accent-ink);text-decoration:none}
 .acc-row:hover{background:var(--bg)}
 .acc-row[aria-current="page"]{background:var(--accent-tint)}
-.acc-row .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:#fff;background:var(--brand-grad);padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
+.acc-row .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
 .acc-row .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .acc-row .cnt{margin-left:auto;font:500 11.5px/1 var(--f-mono);letter-spacing:0;color:var(--accent-ink);background:var(--accent-tint);padding:3px 7px;border-radius:5px}
 .acc-row::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:4px}
@@ -110,7 +110,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .est-head{background:#242A30}
 .est-mods{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .est-mods a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px}
-.est-mods a .sig{font:700 11px/1 var(--f-mono);padding:4px 6px;border-radius:5px;background:var(--accent-tint);color:var(--accent-ink)}
+.est-mods a .sig{font:700 11px/1 var(--f-mono);padding:4px 6px;border-radius:5px;background:var(--mc,var(--accent-tint));color:var(--mt,var(--accent-ink))}
 .est-mods a b{font:700 12px var(--f-mono);color:var(--muted)}
 .est-mods a[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-ink)}
 .est-more{font-size:13px;color:var(--muted)}
@@ -311,7 +311,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .modc{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
 .modc:hover{border-color:var(--accent);transform:translateY(-2px)}
 .modc .top{display:flex;align-items:center;gap:10px}.modc .top h3{font-size:18px;margin:0}
-.modc .sig{font:700 12px/1 var(--f-mono);color:#fff;background:var(--brand-grad);padding:6px 8px;border-radius:6px}
+.modc .sig{font:700 12px/1 var(--f-mono);color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:6px 8px;border-radius:6px}
 .modc .num{font:800 30px/1 var(--f-display)}.modc .num small{font:500 13px var(--f-body);color:var(--soft);margin-left:6px}
 .modc .yrs{display:flex;gap:6px;flex-wrap:wrap}
 .modc .areas{font-size:13.5px;color:var(--soft);line-height:1.45}
@@ -344,7 +344,7 @@ details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
   details.file>*{display:block}
 }
 .mod-h{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line)}
-.mod-h .sig{font:700 13px/1 var(--f-mono);color:#fff;background:var(--brand-grad);padding:6px 9px;border-radius:6px}
+.mod-h .sig{font:700 13px/1 var(--f-mono);color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:6px 9px;border-radius:6px}
 .mod-h h2{font-size:24px}
 .area-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 -2px}
 .area-h h3{font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
@@ -635,14 +635,19 @@ function navHTML(filter){
     const body=m.areas.map(a=>{const it=items.filter(p=>p.grupo===a); if(!it.length) return ''; if(!multi) return it.map(li).join('');
       const k=m.sigla+'|'+a, op=!!f||it.some(p=>p.id===cur)||state.openA.has(k);
       return `<li><details class="sub" data-a="${esc(k)}" ${op?'open':''}><summary>${esc(a)}<span class="c">${it.length}</span></summary><ul>${it.map(li).join('')}</ul></details></li>`;}).join('');
-    return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${f?'':`<li><a class="all" href="#${modId(m)}">Ver todos os processos de ${esc(m.nome)} →</a></li>`}${body}</ul></details>`;
+    return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig" ${sigSt(m.sigla)}>${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${f?'':`<li><a class="all" href="#${modId(m)}">Ver todos os processos de ${esc(m.nome)} →</a></li>`}${body}</ul></details>`;
   }).join('')||'<div class="nav-empty"><img src="img/lupa.jpg" alt=""><span>Nenhum processo encontrado. Tente outra palavra.</span></div>';
 }
 function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); },0); })); document.querySelectorAll('#nav details.sub>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.openA.add(d.dataset.a):state.openA.delete(d.dataset.a); },0); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); renderNavEst(); }
 
-const PIE_COLORS=['#EE5A24','#F7931E','#F2C14E','#4E8FB8','#2F5D7C','#6BB39B','#9B7BC4','#8C989F'];
+const PIE_COLORS=['#E5484D','#F97316','#EAB308','#3B82F6','#06B6D4','#22C55E','#A855F7','#EC4899','#8C989F','#84CC16'];
+/* uma cor bem diferente por módulo: a mesma na pizza, nos cartões e no menu */
+const MOD_COR={'GRC':'#E5484D','MM':'#F97316','FI/CO':'#EAB308','PM':'#3B82F6','PP':'#06B6D4','QM':'#22C55E','TI':'#A855F7','SD':'#EC4899'};
+const modCor=(sig,k)=>MOD_COR[sig]||PIE_COLORS[(k||0)%PIE_COLORS.length];
+const corTxt=h=>{ const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255; return (0.299*r+0.587*g+0.114*b)>150?'#1E252C':'#fff'; };
+const sigSt=sig=>{ const c=modCor(sig); return `style="--mc:${c};--mt:${corTxt(c)}"`; };
 function modPie(){
-  const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)).length,c:PIE_COLORS[k%PIE_COLORS.length]})).filter(r=>r.n);
+  const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)).length,c:modCor(m.sigla,k)})).filter(r=>r.n);
   const tot=rows.reduce((a,r)=>a+r.n,0); let ang=-Math.PI/2; const R=104,C=110;
   const slices=rows.map(r=>{const a0=ang, a1=ang+2*Math.PI*r.n/tot; ang=a1;
     const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
@@ -660,7 +665,7 @@ function modPage(m,area){
   const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p));
   const areas=m.areas.filter(a=>mp.some(p=>p.grupo===a));
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>${esc(m.nome)}</span></nav>
-  <div class="mod-h" style="border-top:0;margin-top:0;padding-top:0"><span class="sig">${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${mp.length} processo${mp.length===1?'':'s'}${state.ano!=='todos'?' de '+state.ano:''}</span></div>
+  <div class="mod-h" style="border-top:0;margin-top:0;padding-top:0"><span class="sig" ${sigSt(m.sigla)}>${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${mp.length} processo${mp.length===1?'':'s'}${state.ano!=='todos'?' de '+state.ano:''}</span></div>
   ${areas.length>1?`<nav class="area-chips" aria-label="Áreas">${areas.map(a=>`<a href="#${modId(m)}/${areaSlug(a)}">${esc(a)}<b>${mp.filter(p=>p.grupo===a).length}</b></a>`).join('')}</nav>`:''}
   ${areas.map(a=>{const it=mp.filter(p=>p.grupo===a); const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
     return `<div class="area-h" id="area-${areaSlug(a)}"><h3>${esc(a)}</h3><span class="note">${it.length} processo${it.length>1?'s':''}${ku.length?' · key user: '+esc(ku.join(', ')):''}</span></div><div class="cards">${it.map(cardHTML).join('')}</div>`;}).join('')||'<div class="panel empty">Nenhum processo neste módulo com o filtro atual.</div>'}`;
@@ -770,7 +775,7 @@ function home(){
   <h2 style="margin:6px 0 -4px">Módulos</h2>
   <div class="mods">${MODULES.map(m=>{const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)); if(!mp.length) return '';
     const n26=mp.filter(p=>p.ano===2026).length, n25=mp.filter(p=>p.ano===2025).length; const ar=m.areas.filter(a=>mp.some(p=>p.grupo===a));
-    return `<a class="modc" href="#${modId(m)}"><div class="top"><span class="sig">${esc(m.sigla)}</span><h3>${esc(m.nome)}</h3></div><div class="num">${mp.length}<small>processo${mp.length===1?'':'s'}</small></div><div class="yrs">${n26?`<span class="yr y2026">2026 · ${n26}</span>`:''}${n25?`<span class="yr y2025">2025 · ${n25}</span>`:''}</div><div class="areas">${esc(ar.join(' · '))}</div><span class="go">Ver processos →</span></a>`;}).join('')}</div>
+    return `<a class="modc" href="#${modId(m)}"><div class="top"><span class="sig" ${sigSt(m.sigla)}>${esc(m.sigla)}</span><h3>${esc(m.nome)}</h3></div><div class="num">${mp.length}<small>processo${mp.length===1?'':'s'}</small></div><div class="yrs">${n26?`<span class="yr y2026">2026 · ${n26}</span>`:''}${n25?`<span class="yr y2025">2025 · ${n25}</span>`:''}</div><div class="areas">${esc(ar.join(' · '))}</div><span class="go">Ver processos →</span></a>`;}).join('')}</div>
   ${goliveHTML()}
   ${cronoHTML()}
   <p class="note">O AS-IS da Cinpal é o conjunto de todos os mapeamentos do site: os de 2025 (mapeamentos anteriores, versão AS-IS 2.0 quando havia) e os de 2026 (feitos no projeto atual para completar o que faltava). A bolinha amarela indica que falta alguma parte no mapeamento (fluxo, regras, RACI, SIPOC ou dados) e a vermelha, que faltam todas. Em QM e PM a sugestão SAP é do Head do módulo; nos demais, sugestão inicial pelo padrão SAP, a validar pelo Head de cada módulo.</p>`;
@@ -1156,7 +1161,7 @@ function renderNavEst(){
   if(!EST){ box.innerHTML='<div class="nav-empty"><span>Carregando…</span></div>'; return; }
   const mods=estMods(), cur=decodeURIComponent(location.hash.split('/')[1]||'')||(onEst?mods[0]:'');
   $('#estCnt').textContent=mods.reduce((a,m)=>a+EST[m].P.length,0);
-  box.innerHTML=mods.map(m=>`<a class="acc-row" href="#estruturantes/${encodeURIComponent(m)}" ${onEst&&cur===m?'aria-current="page"':''}><span class="sig">${esc(m)}</span><span class="mname">${esc((EST_MOD[m]||m))}</span><span class="cnt">${EST[m].P.length}</span></a>`).join('')+'<p class="nav-note">Os demais módulos entram conforme os temas forem definidos.</p>';
+  box.innerHTML=mods.map(m=>`<a class="acc-row" href="#estruturantes/${encodeURIComponent(m)}" ${onEst&&cur===m?'aria-current="page"':''}><span class="sig" ${sigSt(m)}>${esc(m)}</span><span class="mname">${esc((EST_MOD[m]||m))}</span><span class="cnt">${EST[m].P.length}</span></a>`).join('')+'<p class="nav-note">Os demais módulos entram conforme os temas forem definidos.</p>';
 }
 const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras e estoques',SD:'Vendas','FI/CO':'Finanças e controladoria',GRC:'GRC',TI:'TI'};
 const EST_COR=['#7B5CC4','#2E9BD6','#E8611A','#3FA66B'];
@@ -1172,7 +1177,7 @@ function estPage(mod){
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Dados estruturantes</span></nav>
   <section class="phead est-head"><p class="eyebrow">Projeto SAP S/4HANA</p><h1>Dados estruturantes</h1>
   <p class="lede">As grandes decisões de cada módulo que precisam estar fechadas antes do desenho da solução: quem é dono do quê, quais regras valem para todas as plantas e qual é o padrão SAP recomendado. Clique em um ${U} no mapa para ver o que definir, o impacto e as áreas envolvidas.</p></section>
-  <nav class="est-mods" aria-label="Módulos">${mods.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig">${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}<span class="est-more">Os demais módulos entram aqui conforme os temas forem definidos.</span></nav>
+  <nav class="est-mods" aria-label="Módulos">${mods.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig" ${sigSt(m)}>${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}<span class="est-more">Os demais módulos entram aqui conforme os temas forem definidos.</span></nav>
   <div class="est-figs"><div><b>${D.P.length}</b><span>${U==='ponto'?'Pontos estruturantes':'Temas estruturantes'}</span></div><div><b>${Object.keys(D.G).length}</b><span>Grupos</span></div><div><b id="estDec">${dec}</b><span>Decididos</span></div></div>
   <div class="est-main"><section class="est-map"><div class="est-maph"><h2>Mapa de dependências</h2><div class="est-leg" id="estLeg"></div></div><div class="est-fig"><svg id="estSvg" role="img" aria-label="Mapa dos ${Us} estruturantes de ${esc(mod)} e suas dependências"></svg></div>${D.nota?`<p class="note est-note">${esc(D.nota)}</p>`:''}<p class="note est-note">A seta indica dependência: o ${U} de origem precisa estar definido para sustentar o seguinte.</p></section>
   <aside class="est-side" id="estSide" aria-live="polite"></aside></div>
