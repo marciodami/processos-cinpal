@@ -313,7 +313,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .modc .top{display:flex;align-items:center;gap:10px;min-height:46px}.modc .top h3{font-size:18px;margin:0}
 .modc .sig{font:700 12px/1 var(--f-mono);color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:6px 8px;border-radius:6px}
 .modc .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 0 4px;text-align:center}
-.modc .num{font:800 64px/1 var(--f-display);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.modc .num{font:700 64px/1 var(--f-body);letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;font-style:normal;font-synthesis:none}
 .modc .mid .yrs{margin-top:10px}
 .modc .yrs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 @media (max-width:600px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.modc{padding:14px 12px}.modc .top{flex-direction:column;align-items:flex-start;gap:6px;min-height:72px}.modc .top h3{font-size:15px}.modc .num{font-size:44px}}
@@ -348,6 +348,14 @@ details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
 .mod-h .sig{font:700 13px/1 var(--f-mono);color:var(--mt,#fff);background:var(--mc,var(--brand-grad));padding:6px 9px;border-radius:6px}
 .mod-h h2{font-size:24px}
 .area-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 -2px}
+.area-sec{display:flex;flex-direction:column}
+.area-sec>summary{list-style:none;cursor:pointer;padding:10px 4px;border-bottom:1px solid var(--line);margin:0;align-items:center}
+.area-sec>summary::-webkit-details-marker{display:none}
+.area-sec>summary h3{display:flex;align-items:center;gap:10px}
+.area-sec>summary h3::before{content:'';width:7px;height:7px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+.area-sec[open]>summary h3::before{transform:rotate(45deg)}
+.area-sec>summary:hover h3{color:var(--accent-ink)}
+.area-sec[open]>.cards{margin-top:12px}
 .area-h h3{font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
 .pie-wrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .pie-wrap h2{font-size:18px;margin:0 0 4px}
@@ -525,6 +533,25 @@ a.stat:hover .go{text-decoration:underline}
 .sys-onde{margin:0;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
 .sys-prod{display:flex;flex-wrap:wrap;gap:5px}.sys-prod span{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--ink)}.sys-prod span.more{color:var(--soft)}
 .sys details.file{margin-top:2px}
+
+/* botões no estilo "droplert": contorno grosso e sombra sólida deslocada */
+.area-chips a,.area-toggle,.est-mods a,.est-chip,.est-status button,.est-dep button,.chips .chip,.tabs button,.yrf button{border:2px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink);border-radius:999px;font-weight:700;color:var(--ink);background:var(--panel);transition:transform .08s ease,box-shadow .08s ease,background .12s}
+.area-chips a:hover,.area-toggle:hover,.est-mods a:hover,.est-chip:hover,.est-status button:hover,.est-dep button:hover,.chips .chip:hover,.tabs button:hover,.yrf button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.area-chips a:active,.area-toggle:active,.est-mods a:active,.est-chip:active,.est-status button:active,.est-dep button:active,.chips .chip:active,.tabs button:active,.yrf button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.area-chips a[aria-current],.est-mods a[aria-current="page"],.est-chip[aria-pressed="true"],.est-status button[aria-pressed="true"],.chips .chip[aria-pressed="true"],.tabs button[aria-selected="true"],.yrf button[aria-pressed="true"]{background:var(--ink)!important;color:var(--panel)!important;box-shadow:3px 3px 0 var(--accent)}
+.area-chips a[aria-current] b,.tabs button[aria-selected="true"] .n{color:var(--panel);background:transparent}
+.area-chips{gap:10px;padding-bottom:4px}.area-chips a{padding:7px 14px}
+.area-toggle{padding:7px 14px;font:700 13.5px var(--f-body);cursor:pointer;background:var(--bg)}
+.tabs{gap:10px;border-bottom:0;padding:2px 4px 8px 2px}.tabs button{padding:8px 14px;border-bottom-width:2px}
+.tabs button .n{background:var(--muted-tint)}
+.yrf button{box-shadow:2px 2px 0 var(--ink);padding:5px 4px}
+.yrf button:hover{box-shadow:3px 3px 0 var(--ink)}
+.yrf button[aria-pressed="true"]{box-shadow:2px 2px 0 var(--accent)}
+.est-mods{gap:10px}
+.print-btn{border:2px solid #fff;background:#fff;color:#1E252C;box-shadow:3px 3px 0 var(--accent);font-weight:700;transition:transform .08s ease,box-shadow .08s ease}
+.print-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--accent)}
+.print-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--accent)}
+@media (prefers-reduced-motion: reduce){.area-chips a,.area-toggle,.est-mods a,.est-chip,.est-status button,.est-dep button,.chips .chip,.tabs button,.yrf button,.print-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -607,7 +634,7 @@ function setTema(t){ document.documentElement.setAttribute('data-theme',t); try{
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-tema]'); if(b){ setTema(b.dataset.tema); return; } if(e.target.closest('#temaBtn')) setTema(temaAtual()==='dark'?'light':'dark'); });
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTema); }catch(e){}
 document.addEventListener('DOMContentLoaded',syncTema);
-let SAPKB=null; let DATA=[], state={tab:{},diag:{},zoom:{},open:new Set(),openA:new Set(),ano:'todos'};
+let SAPKB=null; let DATA=[], state={secOpen:new Set(),tab:{},diag:{},zoom:{},open:new Set(),openA:new Set(),ano:'todos'};
 try{ const v=localStorage.getItem('pc-ano'); if(v) state.ano=v; }catch(e){}
 const yrOk=p=>state.ano==='todos'||String(p.ano)===state.ano;
 const yrBadge=p=>`<span class="yr y${p.ano}" title="${p.ano===2025?'Mapeamento de 2025 (anterior ao projeto atual)':'Mapeamento de 2026 (projeto atual)'}">${p.ano}</span>`;
@@ -665,11 +692,15 @@ function cardHTML(p){ return `<a class="card${p.pendente?' pend':''} y${p.ano}" 
 function modPage(m,area){
   const mp=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p));
   const areas=m.areas.filter(a=>mp.some(p=>p.grupo===a));
+  const selA=decodeURIComponent(location.hash.split('/')[1]||'');
+  const recolhe=areas.length>1&&mp.length>12; // com muitos processos, as áreas começam recolhidas
+  const key=a=>m.sigla+'|'+a;
+  const aberta=a=>!recolhe||areaSlug(a)===selA||state.secOpen.has(key(a));
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>${esc(m.nome)}</span></nav>
   <div class="mod-h" style="border-top:0;margin-top:0;padding-top:0"><span class="sig" ${sigSt(m.sigla)}>${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${mp.length} processo${mp.length===1?'':'s'}${state.ano!=='todos'?' de '+state.ano:''}</span></div>
-  ${areas.length>1?`<nav class="area-chips" aria-label="Áreas">${areas.map(a=>`<a href="#${modId(m)}/${areaSlug(a)}">${esc(a)}<b>${mp.filter(p=>p.grupo===a).length}</b></a>`).join('')}</nav>`:''}
+  ${areas.length>1?`<nav class="area-chips" aria-label="Áreas">${areas.map(a=>`<a href="#${modId(m)}/${areaSlug(a)}" ${areaSlug(a)===selA?'aria-current="true"':''}>${esc(a)}<b>${mp.filter(p=>p.grupo===a).length}</b></a>`).join('')}${recolhe?`<button type="button" class="area-toggle" data-areaall="${areas.every(aberta)?'0':'1'}">${areas.every(aberta)?'Recolher todas':'Abrir todas'}</button>`:''}</nav>`:''}
   ${areas.map(a=>{const it=mp.filter(p=>p.grupo===a); const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
-    return `<div class="area-h" id="area-${areaSlug(a)}"><h3>${esc(a)}</h3><span class="note">${it.length} processo${it.length>1?'s':''}${ku.length?' · key user: '+esc(ku.join(', ')):''}</span></div><div class="cards">${it.map(cardHTML).join('')}</div>`;}).join('')||'<div class="panel empty">Nenhum processo neste módulo com o filtro atual.</div>'}`;
+    return `<details class="area-sec" id="area-${areaSlug(a)}" data-sec="${esc(key(a))}" ${aberta(a)?'open':''}><summary class="area-h"><h3>${esc(a)}</h3><span class="note">${it.length} processo${it.length>1?'s':''}${ku.length?' · key user: '+esc(ku.join(', ')):''}</span></summary><div class="cards">${it.map(cardHTML).join('')}</div></details>`;}).join('')||'<div class="panel empty">Nenhum processo neste módulo com o filtro atual.</div>'}`;
 }
 const GOLIVE=new Date('2028-01-03T00:00:00-03:00');
 function goliveParts(){ const ms=GOLIVE-Date.now(); if(ms<=0) return null; return {d:Math.floor(ms/864e5),h:Math.floor(ms%864e5/36e5),m:Math.floor(ms%36e5/6e4),s:Math.floor(ms%6e4/1e3)}; }
@@ -1138,7 +1169,9 @@ function route(){
   const p=DATA.find(x=>x.id===id);
   const mm=!p&&id.startsWith('mod-')?MODULES.find(m=>modId(m)===id.split('/')[0]):null;
   $('#view').innerHTML=p?proc(p):(mm?modPage(mm):home());
-  if(mm&&id.includes('/')){ const t=document.getElementById('area-'+id.split('/')[1]); if(t) setTimeout(()=>t.scrollIntoView({block:'start'}),0); }
+  if(mm&&id.includes('/')){ const t=document.getElementById('area-'+id.split('/')[1]); if(t){ t.open=true; state.secOpen.add(t.dataset.sec); setTimeout(()=>t.scrollIntoView({block:'start'}),0); } }
+  if(mm){ document.querySelectorAll('details.area-sec').forEach(d=>d.addEventListener('toggle',()=>{ d.open?state.secOpen.add(d.dataset.sec):state.secOpen.delete(d.dataset.sec); const b=$('.area-toggle'); if(b){ const all=[...document.querySelectorAll('details.area-sec')].every(x=>x.open); b.dataset.areaall=all?'0':'1'; b.textContent=all?'Recolher todas':'Abrir todas'; } }));
+    const tb=$('.area-toggle'); if(tb) tb.onclick=()=>{ const abrir=tb.dataset.areaall==='1'; document.querySelectorAll('details.area-sec').forEach(d=>{ d.open=abrir; }); }; }
   renderNav();
   if(p){
     document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab[p.id]=b.dataset.tab; try{localStorage.setItem('tab',b.dataset.tab)}catch(e){} rerender(p);});
