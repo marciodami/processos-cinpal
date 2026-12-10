@@ -118,7 +118,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .est-leg{display:flex;flex-wrap:wrap;gap:6px}
 .est-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:500 13px var(--f-body);cursor:pointer}
 .est-chip i{width:10px;height:10px;border-radius:50%}.est-chip[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
-.est-fig{position:relative;height:500px}.est-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.est-fig{position:relative;height:600px}.est-fig svg{position:absolute;inset:0;width:100%;height:100%}
 .est-fig svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-family:var(--f-body)}
 .est-node{cursor:pointer}.est-node:hover circle{stroke-width:3}.est-node:focus-visible{outline:none}.est-node:focus-visible circle{stroke-width:4}
 .est-note{margin:0;padding:8px 16px;border-top:1px solid var(--line2)}
@@ -138,7 +138,7 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .est-mx th,.est-mx td{text-align:center;font-size:13.5px}.est-mx td:first-child,.est-mx th:first-child{text-align:left}
 .est-mx tbody tr{cursor:pointer}.est-mx tbody tr:hover,.est-mx tbody tr.on{background:var(--accent-tint)}
 .est-dot{display:inline-block;width:11px;height:11px;border-radius:50%}
-@media (max-width:900px){.est-main{grid-template-columns:minmax(0,1fr)}.est-side{position:static}.est-fig{height:600px}}
+@media (max-width:900px){.est-main{grid-template-columns:minmax(0,1fr)}.est-side{position:static}.est-fig{height:560px}}
 @media (max-width:600px){.est-figs b{font-size:24px}.est-more{flex-basis:100%}}
 
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1168,16 +1168,24 @@ function mountEst(){
   const D=EST[mod], gk=Object.keys(D.G), col=g=>EST_COR[gk.indexOf(g)%EST_COR.length], byN=n=>D.P.find(p=>p.n===n), U=D.unid;
   const draw=()=>{
     const W=svg.clientWidth,H=svg.clientHeight; if(!W) return; const v=W<560,pos={}, sel=estSel[mod], filt=estFilt[mod], st=estSt(mod);
-    D.L.forEach((layer,li)=>layer.forEach((n,ni)=>{ const a=(li+.5)/D.L.length,b=(ni+.5)/layer.length; pos[n]=v?{x:30+b*(W-60),y:40+a*(H-80)}:{x:70+a*(W-140),y:40+b*(H-80)}; }));
+    const lx=v?14:110; D.L.forEach((layer,li)=>layer.forEach((n,ni)=>{ const a=(li+.5)/D.L.length,b=(ni+.5)/layer.length; pos[n]={x:lx+16+b*(W-lx-32),y:16+a*(H-46)}; }));
     const r=v?20:24, on=p=>!filt||p.g===filt, rel=new Set([sel]); D.E.forEach(([a,b])=>{ if(a===sel) rel.add(b); if(b===sel) rel.add(a); });
     let h=`<defs><marker id="estAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="estArA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>`;
-    if(!v) D.camadas.forEach((t,i)=>{ h+=`<text x="${70+(i+.5)/D.L.length*(W-140)}" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--muted)" style="stroke:none">${esc(t)}</text>`; });
-    D.E.forEach(([a,b])=>{ const p=pos[a],q=pos[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d, x1=p.x+ux*r,y1=p.y+uy*r,x2=q.x-ux*(r+4),y2=q.y-uy*(r+4);
-      const hot=a===sel||b===sel, dim=filt&&!(on(byN(a))&&on(byN(b)));
-      const c=v?`M${x1} ${y1}C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`:`M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}`;
+    if(!v) D.camadas.forEach((t,i)=>{ const y=16+(i+.5)/D.L.length*(H-46); h+=`<line x1="12" x2="${W-12}" y1="${(16+(i+1)/D.L.length*(H-46)).toFixed(1)}" y2="${(16+(i+1)/D.L.length*(H-46)).toFixed(1)}" stroke="var(--line2)" stroke-dasharray="3 5" ${i===D.L.length-1?'opacity="0"':''}/><text x="16" y="${y+4}" font-size="12" font-weight="700" letter-spacing=".8" fill="var(--muted)" style="stroke:none;text-transform:uppercase">${esc(t.toUpperCase())}</text>`; });
+    const lay={}; D.L.forEach((l,i)=>l.forEach(n=>lay[n]=i)); const rowY=i=>16+(i+.5)/D.L.length*(H-46);
+    D.E.forEach(([a,b])=>{ const p=pos[a],q=pos[b], hot=a===sel||b===sel, dim=filt&&!(on(byN(a))&&on(byN(b)));
+      let c;
+      if(lay[a]===lay[b]){ const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d; c=`M${p.x+ux*r} ${p.y+uy*r}L${q.x-ux*(r+4)} ${q.y-uy*(r+4)}`; }
+      else { const pts=[{x:p.x,y:p.y+r}]; const la=lay[a], lb=lay[b];
+        for(let l=la+1;l<lb;l++){ let x=p.x+(q.x-p.x)*(l-la)/(lb-la); const y=rowY(l);
+          for(let k=0;k<2;k++) D.L[l].forEach(n=>{ const o=pos[n]; if(Math.abs(x-o.x)<r+20) x=o.x+(x>=o.x?1:-1)*(r+26); });
+          pts.push({x,y}); }
+        pts.push({x:q.x,y:q.y-r-4});
+        c=`M${pts[0].x} ${pts[0].y}`; for(let i=1;i<pts.length;i++){ const P=pts[i-1],Q=pts[i],m=(P.y+Q.y)/2; c+=`C${P.x} ${m} ${Q.x} ${m} ${Q.x} ${Q.y}`; } }
       h+=`<path d="${c}" fill="none" stroke="${hot?'var(--accent)':'var(--muted)'}" stroke-width="${hot?2.5:1.2}" opacity="${dim?.15:hot?1:.5}" marker-end="url(#${hot?'estArA':'estAr'})"/>`; });
     D.P.forEach(p=>{ const o=pos[p.n],act=p.n===sel,fade=(filt&&!on(p))?.25:(rel.has(p.n)?1:.72);
-      const lab=v?'':`<text x="${o.x}" y="${o.y+r+17}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${esc(p.s)}</text>`;
+      const maxc=Math.max(8,Math.floor(((W-lx-32)/D.L[lay[p.n]].length-8)/6.6)); const ws=p.s.split(' '), ln=['']; ws.forEach(w=>{ const t=ln[ln.length-1]; if(t&&(t+' '+w).length>maxc) ln.push(w); else ln[ln.length-1]=t?t+' '+w:w; });
+      const lab=v?'':`<text x="${o.x}" y="${o.y+r+17}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ln.map((t,i)=>`<tspan x="${o.x}" dy="${i?15:0}">${esc(t)}</tspan>`).join('')}</text>`;
       h+=`<g class="est-node" data-n="${p.n}" tabindex="0" role="button" aria-label="${U==='ponto'?'Ponto':'Tema'} ${p.n}: ${esc(p.t)}" opacity="${fade}"><circle cx="${o.x}" cy="${o.y}" r="${r}" fill="${act?col(p.g):'var(--panel)'}" stroke="${col(p.g)}" stroke-width="2"${p.late?' stroke-dasharray="5 3"':''}/>${st[p.n]===2?`<circle cx="${o.x+r*.72}" cy="${o.y-r*.72}" r="6" fill="var(--ok)" stroke="var(--panel)" stroke-width="2"/>`:''}<text x="${o.x}" y="${o.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${act?'#fff':col(p.g)}" style="stroke:none">${p.n}</text>${lab}</g>`; });
     svg.innerHTML=h;
   };
