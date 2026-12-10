@@ -386,20 +386,38 @@ details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
 .area-sec>summary:hover h3{color:var(--accent-ink)}
 .area-sec[open]>.cards{margin-top:12px}
 .area-h h3{font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
-.pie-wrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.pie-wrap h2{font-size:18px;margin:0 0 4px}
-.pie-wrap svg{flex:0 0 auto;width:220px;height:220px}
-.pie-wrap svg a path{transition:transform .15s,opacity .15s;transform-origin:110px 110px;cursor:pointer}
-.pie-wrap svg a:hover path,.pie-wrap svg a:focus path{transform:scale(1.04)}
-.pie-wrap svg:hover a path{opacity:.75}.pie-wrap svg a:hover path{opacity:1}
-.pie-leg{flex:1;min-width:240px}
-.pie-leg ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px}
-.pie-leg a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;text-decoration:none;color:inherit;font-size:14px}
-.pie-leg a:hover{background:var(--accent-tint)}
-.pie-leg i{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
-.pie-leg .nm{flex:1;min-width:0}.pie-leg .nm b{font:700 11.5px var(--f-mono);color:var(--soft);margin-right:6px}
-.pie-leg .v{font-weight:700;font-variant-numeric:tabular-nums}.pie-leg .pc{color:var(--soft);font-size:12.5px;width:38px;text-align:right}
-@media (max-width:560px){.pie-wrap{justify-content:center}.pie-wrap svg{width:190px;height:190px}}
+.pm{padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:16px}
+.pm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.pm h2{font-size:18px;margin:0 0 6px}
+.pm-frase{margin:0;color:var(--ink);font-size:15px;max-width:68ch;line-height:1.5}
+.pm-tot{margin:0;text-align:right;display:flex;flex-direction:column;line-height:1}
+.pm-tot b{font:800 44px/1 var(--f-display);color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.pm-tot span{font-size:13px;color:var(--soft);margin-top:4px}
+.pm-stack{display:flex;height:18px;border-radius:999px;overflow:hidden;gap:2px;background:var(--line2)}
+.pm-stack a{display:block;min-width:4px;transition:opacity .15s,filter .15s}
+.pm-stack a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.pm-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-4px 0 0;font-size:12.5px;color:var(--soft)}
+.pm-leg span{display:inline-flex;align-items:center;gap:6px}
+.pm-leg b,.pm-leg u{display:inline-block;width:16px;height:9px;border-radius:3px;background:var(--soft)}
+.pm-leg u{background:repeating-linear-gradient(135deg,var(--soft) 0 2px,transparent 2px 4px);border:1px solid var(--soft)}
+.pm-dica{margin-left:auto}
+.pm-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 32px}
+.pm-l a{display:grid;grid-template-columns:118px minmax(0,1fr) 78px;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.pm-l a:hover,.pm-l a:focus-visible,.pm-l a.on{background:var(--accent-tint)}
+.pm-nm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;white-space:nowrap}
+.pm-nm i{width:11px;height:11px;border-radius:3px;flex:none}
+.pm-bar{height:12px;border-radius:999px;background:var(--line2);overflow:hidden;display:block}
+.pm-bar>span{display:flex;height:100%;border-radius:999px;overflow:hidden;transform-origin:left;animation:pmIn .7s cubic-bezier(.2,.7,.2,1) both}
+.pm-bar b{background:var(--c)}
+.pm-bar u{background:repeating-linear-gradient(135deg,var(--c) 0 3px,color-mix(in srgb,var(--c) 35%,transparent) 3px 6px)}
+.pm-v{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;font-variant-numeric:tabular-nums}
+.pm-v b{font-size:16px}.pm-v small{font-size:12.5px;color:var(--soft);width:30px;text-align:right}
+.pm-meta{grid-column:2/4;font-size:12px;color:var(--soft);margin-top:3px}
+.pm.hov .pm-stack a:not(.on){opacity:.3}
+@keyframes pmIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.pm-bar>span{animation:none}}
+@media (max-width:860px){.pm-l{grid-template-columns:1fr}}
+@media (max-width:560px){.pm{padding:18px 16px}.pm-tot{text-align:left}.pm-l a{grid-template-columns:108px minmax(0,1fr) 68px;column-gap:8px}.pm-nm{font-size:14px}.pm-dica{margin-left:0}}
 .mod-nav{display:flex;flex-wrap:wrap;gap:8px}
 .mod-nav a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px;font-weight:600;background:var(--panel)}
 .mod-nav a:hover{border-color:var(--accent)}
@@ -749,16 +767,31 @@ const MOD_COR={'PRJ':'#475569','DIS':'#64748B','PRE':'#0F766E','REA':'#B45309','
 const modCor=(sig,k)=>MOD_COR[sig]||PIE_COLORS[(k||0)%PIE_COLORS.length];
 const corTxt=h=>{ const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255; return (0.299*r+0.587*g+0.114*b)>150?'#1E252C':'#fff'; };
 const sigSt=sig=>{ const c=modCor(sig); return `style="--mc:${c};--mt:${corTxt(c)}"`; };
+['mouseover','focusin'].forEach(t=>document.addEventListener(t,e=>{ const sec=document.querySelector('.pm'); if(!sec) return; const a=e.target.closest&&e.target.closest('.pm [data-pm]');
+  sec.querySelectorAll('.on').forEach(x=>x.classList.remove('on')); sec.classList.toggle('hov',!!a); if(a) sec.querySelectorAll('[data-pm="'+a.dataset.pm+'"]').forEach(x=>x.classList.add('on')); }));
+const MOD_CURTO={'GRC':'Riscos','MM':'Compras','FI/CO':'Finanças','PM':'Manutenção','PP':'Produção','QM':'Qualidade','TI':'Tecnologia','SD':'Vendas'};
+function pctInt(ns){ const t=ns.reduce((a,b)=>a+b,0)||1; const raw=ns.map(n=>100*n/t), f=raw.map(Math.floor); let r=100-f.reduce((a,b)=>a+b,0);
+  raw.map((v,i)=>[v-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(r>0){ f[i]++; r--; } }); return f; }
 function modPie(){
-  const rows=MODULES.map((m,k)=>({m,n:DATA.filter(p=>p.modulo===m.sigla&&yrOk(p)).length,c:modCor(m.sigla,k)})).filter(r=>r.n);
-  const tot=rows.reduce((a,r)=>a+r.n,0); let ang=-Math.PI/2; const R=104,C=110;
-  const slices=rows.map(r=>{const a0=ang, a1=ang+2*Math.PI*r.n/tot; ang=a1;
-    const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
-    const id='mod-'+r.m.sigla.replace('/','');
-    return `<a href="#${id}" aria-label="${esc(r.m.nome)}: ${r.n} processos"><path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${r.c}" stroke="var(--panel)" stroke-width="2"><title>${esc(r.m.nome)}: ${r.n} (${Math.round(100*r.n/tot)}%)</title></path></a>`;}).join('');
-  const leg=rows.map(r=>{const id='mod-'+r.m.sigla.replace('/','');return `<li><a href="#${id}"><i style="background:${r.c}"></i><span class="nm"><b>${esc(r.m.sigla)}</b>${esc(r.m.nome)}</span><span class="v">${r.n}</span><span class="pc">${Math.round(100*r.n/tot)}%</span></a></li>`;}).join('');
-  return `<section class="pie-wrap" aria-label="Processos por módulo"><svg viewBox="0 0 220 220" role="img" aria-label="Gráfico de pizza: processos por módulo">${slices}</svg>
-  <div class="pie-leg"><h2>Processos por módulo</h2><span class="note">${tot} processos no site · clique numa fatia ou num módulo para abrir</span><ul>${leg}</ul></div></section>`;
+  const todos=state.ano==='todos';
+  const rows=MODULES.map((m,k)=>{ const ps=DATA.filter(p=>p.modulo===m.sigla&&yrOk(p));
+      return {m,n:ps.length,n26:ps.filter(p=>p.ano>=2026).length,n25:ps.filter(p=>p.ano<2026).length,inc:ps.filter(p=>faltando(p).length).length,c:modCor(m.sigla,k)}; })
+    .filter(r=>r.n).sort((a,b)=>b.n-a.n||a.m.nome.localeCompare(b.m.nome,'pt'));
+  const tot=rows.reduce((a,r)=>a+r.n,0); if(!tot) return '';
+  const pc=pctInt(rows.map(r=>r.n)); const max=rows[0].n; const nm=r=>MOD_CURTO[r.m.sigla]||r.m.nome;
+  const top2=pc[0]+(pc[1]||0), n25=rows.reduce((a,r)=>a+r.n25,0), inc=rows.reduce((a,r)=>a+r.inc,0);
+  const frase=`<span>${rows.length>1?`${esc(nm(rows[0]))} e ${esc(nm(rows[1]))} concentram ${top2}% dos processos.`:`${esc(nm(rows[0]))} concentra todos os processos.`}</span>${todos&&n25?` <span>${n25} ainda são mapeamentos de 2025, a revisar.</span>`:''}${inc?` <span>${inc} têm alguma parte faltando no mapeamento.</span>`:''}`;
+  const seg=rows.map((r,i)=>`<a href="#${modId(r.m)}" data-pm="${esc(r.m.sigla)}" style="flex:${r.n} 1 0;background:${r.c}" aria-label="${esc(r.m.nome)}: ${r.n} processos (${pc[i]}%)" title="${esc(nm(r))}: ${r.n} (${pc[i]}%)"></a>`).join('');
+  const li=rows.map((r,i)=>`<li><a href="#${modId(r.m)}" data-pm="${esc(r.m.sigla)}" aria-label="${esc(r.m.nome)}: ${r.n} processos, ${pc[i]}%">
+      <span class="pm-nm"><i style="background:${r.c}"></i>${esc(nm(r))}</span>
+      <span class="pm-bar" aria-hidden="true"><span style="width:${(100*r.n/max).toFixed(1)}%;--c:${r.c}">${todos?`<b style="flex:${r.n26} 1 0"></b><u style="flex:${r.n25} 1 0"></u>`:'<b style="flex:1 1 0"></b>'}</span></span>
+      <span class="pm-v"><b>${r.n}</b><small>${pc[i]}%</small></span>
+      <span class="pm-meta">${[todos?(r.n26?`${r.n26} de 2026`:''):`${r.n} de ${esc(state.ano)}`,todos&&r.n25?`${r.n25} de 2025`:'',r.inc?`${r.inc} incompleto${r.inc>1?'s':''}`:''].filter(Boolean).join(' · ')}</span></a></li>`).join('');
+  return `<section class="pm" aria-labelledby="pmT"><div class="pm-h"><div><h2 id="pmT">Processos por módulo</h2><p class="pm-frase">${frase}</p></div>
+    <p class="pm-tot"><b>${tot}</b><span>processos${todos?'':' de '+esc(state.ano)}</span></p></div>
+    <div class="pm-stack" role="group" aria-label="Participação de cada módulo">${seg}</div>
+    ${todos?'<p class="pm-leg" aria-hidden="true"><span><b></b>2026 (projeto atual)</span><span><u></u>2025 (a revisar)</span><span class="pm-dica">Clique num módulo para abrir</span></p>':'<p class="pm-leg"><span class="pm-dica">Clique num módulo para abrir</span></p>'}
+    <ul class="pm-l">${li}</ul></section>`;
 }
 const modId=m=>'mod-'+m.sigla.replace('/','');
 const areaSlug=a=>a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
