@@ -386,14 +386,14 @@ details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
 .area-sec>summary:hover h3{color:var(--accent-ink)}
 .area-sec[open]>.cards{margin-top:12px}
 .area-h h3{font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:var(--soft)}
-.pie-wrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pie-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px 36px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pie-h{grid-column:1/-1;text-align:center}
 .pie-wrap h2{font-size:18px;margin:0 0 4px}
-.pie-wrap svg{flex:0 0 auto;width:220px;height:220px}
+.pie-wrap svg{width:230px;height:230px}
 .pie-wrap svg a path{transition:transform .15s,opacity .15s;transform-origin:110px 110px;cursor:pointer}
 .pie-wrap svg a:hover path,.pie-wrap svg a:focus path{transform:scale(1.04)}
-.pie-wrap svg:hover a path{opacity:.75}.pie-wrap svg a:hover path{opacity:1}
-.pie-leg{flex:1;min-width:240px}
-.pie-leg ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px;max-width:720px}
+.pie-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;width:100%;max-width:400px}
+.pie-leg.esq{justify-self:end}.pie-leg.dir{justify-self:start}
 .pie-leg a{display:grid;grid-template-columns:12px minmax(0,1fr) 34px 40px;align-items:center;column-gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;color:inherit;font-size:14.5px}
 .pie-leg a:hover,.pie-leg a:focus-visible,.pie-leg a.on{background:var(--accent-tint)}
 .pie-leg i{width:12px;height:12px;border-radius:3px}
@@ -402,9 +402,13 @@ details.sub>ul{list-style:none;margin:0;padding:0 0 4px}
 .pie-leg .pb span{display:block;height:100%;border-radius:999px}
 .pie-leg .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .pie-leg .pc{color:color-mix(in srgb,var(--ink) 78%,transparent);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.pie-leg.esq a{grid-template-columns:40px 34px minmax(0,1fr) 12px}
+.pie-leg.esq i{order:4}.pie-leg.esq .nm{order:3;text-align:right}.pie-leg.esq .v{order:2;text-align:left}.pie-leg.esq .pc{order:1;text-align:left}
+.pie-leg.esq .pb span{margin-left:auto}
 .pie-wrap.hov svg a:not(.on) path{opacity:.3}.pie-wrap svg a.on path{transform:scale(1.04);opacity:1}
-@media (max-width:700px){.pie-leg ul{grid-template-columns:1fr}}
-@media (max-width:560px){.pie-wrap{justify-content:center}.pie-wrap svg{width:190px;height:190px}}
+.pie-leg.all{display:none}
+@media (max-width:900px){.pie-wrap{grid-template-columns:1fr;justify-items:center}.pie-leg.esq,.pie-leg.dir{display:none}.pie-leg.all{display:flex;max-width:none}}
+@media (max-width:560px){.pie-wrap svg{width:190px;height:190px}}
 .mod-nav{display:flex;flex-wrap:wrap;gap:8px}
 .mod-nav a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px;font-weight:600;background:var(--panel)}
 .mod-nav a:hover{border-color:var(--accent)}
@@ -767,8 +771,11 @@ function modPie(){
     const x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1),big=(a1-a0)>Math.PI?1:0;
     return `<a href="#${modId(r.m)}" data-pm="${esc(r.m.sigla)}" aria-label="${esc(r.m.nome)}: ${r.n} processos"><path d="M${C},${C} L${x0.toFixed(2)},${y0.toFixed(2)} A${R},${R} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${r.c}" stroke="var(--panel)" stroke-width="2"><title>${esc(nm(r))}: ${r.n} (${pc[i]}%)</title></path></a>`;}).join('');
   const leg=rows.map((r,i)=>`<li><a href="#${modId(r.m)}" data-pm="${esc(r.m.sigla)}" aria-label="${esc(r.m.nome)}: ${r.n} processos, ${pc[i]}%"><i style="background:${r.c}"></i><span class="nm">${esc(nm(r))}<span class="pb" aria-hidden="true"><span style="width:${(100*r.n/max).toFixed(1)}%;background:${r.c}"></span></span></span><span class="v">${r.n}</span><span class="pc">${pc[i]}%</span></a></li>`).join('');
-  return `<section class="pie-wrap" aria-label="Processos por módulo"><svg viewBox="0 0 220 220" role="img" aria-label="Gráfico de pizza: processos por módulo">${slices}</svg>
-  <div class="pie-leg"><h2>Processos por módulo</h2><span class="note">${tot} processos no site · clique numa fatia ou num módulo para abrir</span><ul>${leg}</ul></div></section>`;
+  const L=leg.split('</li>').filter(Boolean).map(x=>x+'</li>');
+  return `<section class="pie-wrap" aria-labelledby="pieT"><div class="pie-h"><h2 id="pieT">Processos por módulo</h2><span class="note">${tot} processos no site · clique numa fatia ou num módulo para abrir</span></div>
+  <ul class="pie-leg esq">${L.filter((x,i)=>i%2===0).join('')}</ul>
+  <svg viewBox="0 0 220 220" role="img" aria-label="Gráfico de pizza: processos por módulo">${slices}</svg>
+  <ul class="pie-leg dir">${L.filter((x,i)=>i%2===1).join('')}</ul><ul class="pie-leg all">${leg}</ul></section>`;
 }
 const modId=m=>'mod-'+m.sigla.replace('/','');
 const areaSlug=a=>a.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
