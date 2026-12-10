@@ -14,12 +14,12 @@ function pl(n,one,many){ return n+' '+(+n===1?one:many); }
 var D={
 /* barra lateral e geral */
 'Processos · AS-IS':'Processes · AS-IS','Processos AS-IS':'AS-IS processes','Processos':'Processes','Dados estruturantes':'Key design decisions',
-'Visão geral':'Overview','Todos os processos':'All processes','Ver todos →':'See all →','Filtrar por nome, área ou key user…':'Filter by name, area or key user…','Filtrar processos':'Filter processes','Nenhum processo com o filtro atual.':'No processes with the current filter.','Buscar processo, ator, campo…':'Search process, actor, field…','Buscar processo':'Search process',
+'Visão geral':'Overview','Processos Cinpal':'Cinpal’s Processes','Todos os processos':'All processes','Ver todos →':'See all →','Filtrar por nome, área ou key user…':'Filter by name, area or key user…','Filtrar processos':'Filter processes','Nenhum processo com o filtro atual.':'No processes with the current filter.','Buscar processo, ator, campo…':'Search process, actor, field…','Buscar processo':'Search process',
 'Filtrar por ano do mapeamento':'Filter by mapping year','Todos':'All','Acesso protegido pelo Cloudflare Access.':'Access protected by Cloudflare Access.',
 'Sair do site':'Sign out','Meu perfil':'My profile','Perfil':'Profile','Usuário':'User',
 'Fixar a barra lateral':'Pin the sidebar','Fixar a barra lateral aberta':'Pin the sidebar open','Soltar a barra lateral (recolher)':'Unpin the sidebar (collapse)','Soltar a barra lateral':'Unpin the sidebar',
 'Modo claro ou escuro':'Light or dark mode','Modo claro':'Light mode','Modo escuro':'Dark mode','Mudar para o modo claro':'Switch to light mode','Mudar para o modo escuro':'Switch to dark mode',
-'Idioma do site':'Site language','Processos Cinpal, início':'Processos Cinpal, home',
+'Idioma do site':'Site language','Processos Cinpal, início':'Cinpal’s Processes, home',
 'Carregando os processos…':'Loading processes…','Carregando os temas estruturantes…':'Loading key design topics…','Carregando…':'Loading…',
 'Nenhum processo encontrado. Tente outra palavra.':'No process found. Try another word.','Arquivos ainda não estão no site':'Files are not on the site yet',
 'Mapeamento de 2025':'2025 mapping','Mapeamento de 2026':'2026 mapping','Mapeamento de 2025 (anterior ao projeto atual)':'2025 mapping (before the current project)',
@@ -242,11 +242,10 @@ function sync(){ document.querySelectorAll('[data-lang]').forEach(function(b){ b
 function setLang(l){
   L=l==='en'?'en':'pt'; try{ localStorage.setItem('pc-lang',L); }catch(e){}
   document.documentElement.lang=L==='en'?'en-US':'pt-BR';
-  busy=true; try{ walk(document.body); }finally{ busy=false; mo.takeRecords(); }
-  sync();
+  sync(); location.reload(); /* recarrega para trocar também o conteúdo dos processos */
 }
 window.pcLang=function(){ return L; };
 window.pcSetLang=setLang;
-document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lang]'); if(b) setLang(b.dataset.lang); });
-document.addEventListener('DOMContentLoaded',function(){ sync(); if(L==='en'){ busy=true; try{ walk(document.body); }finally{ busy=false; mo.takeRecords(); } } });
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lang]'); if(b&&b.dataset.lang!==L) setLang(b.dataset.lang); });
+document.addEventListener('DOMContentLoaded',function(){ sync(); if(L==='en'){ busy=true; try{ walk(document.documentElement); }finally{ busy=false; mo.takeRecords(); } } });
 })();
