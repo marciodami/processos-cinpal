@@ -287,6 +287,11 @@ h3{font:700 16px/1.25 var(--f-display);margin:0}
 .zoom button{border:1px solid var(--line);background:var(--panel);border-radius:7px;min-width:34px;height:32px;cursor:pointer;font-weight:600;padding:0 10px;font-size:13px}
 .canvas{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:grab;max-height:calc(100vh - 90px);min-height:min(560px,calc(100vh - 160px));touch-action:pan-x pan-y}
 .canvas.drag{cursor:grabbing;user-select:none}
+.stack.flow-fs{position:fixed;inset:0;z-index:300;background:var(--bg);padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin:0}
+.stack.flow-fs .canvas{flex:1;max-height:none;min-height:0;margin:0!important}
+.stack.flow-fs:fullscreen{padding:14px 16px}
+html.fs-lock,html.fs-lock body{overflow:hidden}
+html.fs-lock .tema-fix,html.fs-lock .lang-fix{display:none}
 .canvas svg{display:block}
 .canvas img{display:block;max-width:none;background:#fff}
 .nav a.all{font-size:12.5px;font-weight:600;color:#F5B36B;padding-left:22px}
@@ -1005,7 +1010,7 @@ function flowTab(p){
   const i=Math.min(state.diag[p.id]||0,list.length-1), d=list[i];
   const chips=list.length>1?`<div class="chips" role="group" aria-label="Fluxos do processo">${list.map((x,k)=>`<button class="chip" data-diag="${k}" aria-pressed="${k===i}">${esc(x.nome)}</button>`).join('')}</div>`:`<h3>${esc(d.nome)}</h3>`;
   const legend=p.diagramas.length?`<div class="legend"><span><i class="lg"></i>Atividade</span><span><i class="lg g"></i>Decisão</span><span><i class="lg s"></i>Início</span><span><i class="lg e"></i>Fim</span><span>Faixas = quem executa · arraste para navegar</span></div>`:`<p class="note">Imagem do fluxo colada no mapeamento da área (não veio o arquivo do Bizagi). Use o zoom e arraste para navegar.</p>`;
-  return `<div class="stack"><div class="dg-bar">${chips}<div class="zoom"><button data-z="-" aria-label="Diminuir zoom">−</button><button data-z="fit">Ajustar</button><button data-z="+" aria-label="Aumentar zoom">+</button></div></div>
+  return `<div class="stack"><div class="dg-bar">${chips}<div class="zoom"><button data-z="-" aria-label="Diminuir zoom">−</button><button data-z="fit">Ajustar</button><button data-z="+" aria-label="Aumentar zoom">+</button><button data-fs aria-label="Tela cheia" title="Tela cheia (Esc para sair)">⛶ Tela cheia</button></div></div>
   <div class="canvas" id="canvas"></div>${legend}</div>`;
 }
 function fitTables(){
@@ -1030,6 +1035,16 @@ function mountFlow(p){
   const apply=()=>{ const z=state.zoom[key]; el.setAttribute('width',Math.round(r.W*z)); el.setAttribute('height',Math.round(r.H*z)); };
   apply();
   document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ const v=b.dataset.z; state.zoom[key]=v==='fit'?fit():Math.min(2.5,Math.max(0.15,state.zoom[key]*(v==='+'?1.2:1/1.2))); apply(); });
+  const stk=c.closest('.stack'), fsb=stk&&stk.querySelector('[data-fs]');
+  const setFs=on=>{ if(!stk) return; stk.classList.toggle('flow-fs',on); document.documentElement.classList.toggle('fs-lock',on);
+    if(fsb){ fsb.textContent=on?'✕ Sair da tela cheia':'⛶ Tela cheia'; fsb.setAttribute('aria-label',on?'Sair da tela cheia':'Tela cheia'); }
+    if(on) c.style.marginLeft=c.style.marginRight='0px'; else widenCanvas(c);
+    requestAnimationFrame(()=>{ state.zoom[key]=fit(); apply(); }); };
+  if(fsb) fsb.onclick=()=>{ const on=!stk.classList.contains('flow-fs');
+    if(on){ setFs(true); if(stk.requestFullscreen) stk.requestFullscreen().catch(()=>{}); }
+    else { if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); setFs(false); } };
+  document.onfullscreenchange=()=>{ if(!document.fullscreenElement&&stk&&stk.classList.contains('flow-fs')) setFs(false); };
+  document.onkeydown=e=>{ if(e.key==='Escape'&&stk&&stk.classList.contains('flow-fs')&&!document.fullscreenElement) setFs(false); };
   let sx,sy,sl,st,down=false;
   c.onpointerdown=e=>{ if(e.pointerType!=='mouse') return; down=true; sx=e.clientX; sy=e.clientY; sl=c.scrollLeft; st=c.scrollTop; c.classList.add('drag'); };
   window.onpointermove=e=>{ if(!down) return; c.scrollLeft=sl-(e.clientX-sx); c.scrollTop=st-(e.clientY-sy); };
