@@ -64,8 +64,14 @@ button{font:inherit;color:inherit}
 .acc .nav{padding:0 0 10px}
 .acc>summary .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:#fff;background:var(--brand-grad);padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
 .acc>summary .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.nav-cat{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.nav-cat-h{margin:0 0 2px 8px;font:700 10.5px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.cat{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:7px;font:700 11px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);user-select:none}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary:hover{background:var(--bg)}
+.cat>summary::before{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 2px 0 2px}
+.cat[open]>summary::before{transform:rotate(45deg)}
+.cat>summary .cnt{margin-left:auto;font:500 11px/1 var(--f-mono);letter-spacing:0;color:var(--soft);background:var(--muted-tint);padding:3px 7px;border-radius:5px}
+.nav-note{margin:4px 8px 6px;font-size:11.5px;color:var(--muted);line-height:1.35}
 .acc-row{display:flex;align-items:center;gap:10px;padding:12px 8px;border-radius:7px;font:700 13px/1.1 var(--f-display);letter-spacing:1.3px;text-transform:uppercase;color:var(--accent-ink);text-decoration:none}
 .acc-row:hover{background:var(--bg)}
 .acc-row[aria-current="page"]{background:var(--accent-tint)}
@@ -535,8 +541,8 @@ a.stat:hover .go{text-decoration:underline}
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
       <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
-      <div id="nav"></div>
-      <div class="nav-cat"><p class="nav-cat-h">Projeto SAP</p><a class="acc-row" href="#estruturantes" id="estLink"><span class="sig">EST</span><span class="mname">Estruturantes</span><span class="cnt" id="estCnt">22</span></a></div>
+      <details class="cat" id="catAsis" open><summary>Processos AS-IS<span class="cnt" id="asisCnt"></span></summary><div id="nav"></div></details>
+      <details class="cat" id="catEst"><summary>Dados estruturantes<span class="cnt" id="estCnt"></span></summary><div id="navEst"></div></details>
       <div class="profile-wrap" id="profileWrap" hidden>
         <div class="profile-menu" id="profileMenu" role="dialog" aria-label="Perfil" hidden>
           <p class="mail-full" id="pmEmail"></p>
@@ -632,7 +638,7 @@ function navHTML(filter){
     return `<details class="acc" data-g="${esc(m.sigla)}" ${open?'open':''}><summary><span class="sig">${esc(m.sigla)}</span><span class="mname" title="${esc(m.nome)}">${esc(m.curto||m.nome)}</span><span class="cnt">${items.length}</span></summary><ul class="nav">${f?'':`<li><a class="all" href="#${modId(m)}">Ver todos os processos de ${esc(m.nome)} →</a></li>`}${body}</ul></details>`;
   }).join('')||'<div class="nav-empty"><img src="img/lupa.jpg" alt=""><span>Nenhum processo encontrado. Tente outra palavra.</span></div>';
 }
-function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); },0); })); document.querySelectorAll('#nav details.sub>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.openA.add(d.dataset.a):state.openA.delete(d.dataset.a); },0); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); const el=$('#estLink'); if(el){ location.hash.startsWith('#estruturantes')?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'); } }
+function renderNav(){ $('#yrf').innerHTML=[['todos','Todos'],['2026','2026'],['2025','2025']].map(([v,l])=>`<button type="button" data-ano="${v}" aria-pressed="${state.ano===v}">${l}</button>`).join(''); $('#yrf').querySelectorAll('button').forEach(b=>b.onclick=()=>setAno(b.dataset.ano)); $('#nav').innerHTML=navHTML($('#q').value); document.querySelectorAll('#nav .acc>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.open.add(d.dataset.g):state.open.delete(d.dataset.g); },0); })); document.querySelectorAll('#nav details.sub>summary').forEach(sm=>sm.addEventListener('click',()=>{ const d=sm.parentElement; setTimeout(()=>{ if($('#q').value) return; d.open?state.openA.add(d.dataset.a):state.openA.delete(d.dataset.a); },0); })); $('#homeLink').toggleAttribute('aria-current',!location.hash||location.hash==='#inicio'); if($('#homeLink').hasAttribute('aria-current')) $('#homeLink').setAttribute('aria-current','page'); renderNavEst(); }
 
 const PIE_COLORS=['#EE5A24','#F7931E','#F2C14E','#4E8FB8','#2F5D7C','#6BB39B','#9B7BC4','#8C989F'];
 function modPie(){
@@ -1141,7 +1147,17 @@ function route(){
 
 /* ---------- Estruturantes: temas estruturantes por módulo ---------- */
 let EST=null, estLoading=false;
-fetch('estruturantes.json').then(r=>r.json()).then(j=>{ if(!EST) EST=j; const c=document.getElementById('estCnt'); if(c) c.textContent=Object.values(j).reduce((a,m)=>a+m.P.length,0); }).catch(()=>{});
+fetch('estruturantes.json').then(r=>r.json()).then(j=>{ if(!EST) EST=j; renderNavEst(); }).catch(()=>{});
+let catTouched=false;
+function renderNavEst(){
+  const ac=$('#asisCnt'); if(ac&&DATA) ac.textContent=DATA.filter(p=>state.ano==='todos'||String(p.ano)===state.ano).length;
+  const box=$('#navEst'); if(!box) return; const onEst=location.hash.startsWith('#estruturantes');
+  if(onEst) $('#catEst').open=true;
+  if(!EST){ box.innerHTML='<div class="nav-empty"><span>Carregando…</span></div>'; return; }
+  const mods=Object.keys(EST), cur=decodeURIComponent(location.hash.split('/')[1]||'')||(onEst?mods[0]:'');
+  $('#estCnt').textContent=mods.reduce((a,m)=>a+EST[m].P.length,0);
+  box.innerHTML=mods.map(m=>`<a class="acc-row" href="#estruturantes/${encodeURIComponent(m)}" ${onEst&&cur===m?'aria-current="page"':''}><span class="sig">${esc(m)}</span><span class="mname">${esc((EST_MOD[m]||m))}</span><span class="cnt">${EST[m].P.length}</span></a>`).join('')+'<p class="nav-note">Os demais módulos entram conforme os temas forem definidos.</p>';
+}
 const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras e estoques',SD:'Vendas','FI/CO':'Finanças e controladoria',GRC:'GRC',TI:'TI'};
 const EST_COR=['#7B5CC4','#2E9BD6','#E8611A','#3FA66B'];
 const estSt=m=>{ try{ return JSON.parse(localStorage.getItem('est-'+m)||'{}'); }catch(e){ return {}; } };
@@ -1152,8 +1168,8 @@ function estPage(mod){
   const mods=Object.keys(EST); if(!mods.includes(mod)) mod=mods[0];
   const D=EST[mod], st=estSt(mod), dec=D.P.filter(p=>st[p.n]===2).length, U=D.unid, Us=U+'s';
   if(!estSel[mod]) estSel[mod]=D.L[0][0];
-  return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Estruturantes</span></nav>
-  <section class="phead est-head"><p class="eyebrow">Projeto SAP S/4HANA</p><h1>Temas estruturantes</h1>
+  return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Dados estruturantes</span></nav>
+  <section class="phead est-head"><p class="eyebrow">Projeto SAP S/4HANA</p><h1>Dados estruturantes</h1>
   <p class="lede">As grandes decisões de cada módulo que precisam estar fechadas antes do desenho da solução: quem é dono do quê, quais regras valem para todas as plantas e qual é o padrão SAP recomendado. Clique em um ${U} no mapa para ver o que definir, o impacto e as áreas envolvidas.</p></section>
   <nav class="est-mods" aria-label="Módulos">${mods.map(m=>`<a href="#estruturantes/${encodeURIComponent(m)}" ${m===mod?'aria-current="page"':''}><span class="sig">${esc(m)}</span>${esc(EST_MOD[m]||m)}<b>${EST[m].P.length}</b></a>`).join('')}<span class="est-more">Os demais módulos entram aqui conforme os temas forem definidos.</span></nav>
   <div class="est-figs"><div><b>${D.P.length}</b><span>${U==='ponto'?'Pontos estruturantes':'Temas estruturantes'}</span></div><div><b>${Object.keys(D.G).length}</b><span>Grupos</span></div><div><b id="estDec">${dec}</b><span>Decididos</span></div></div>
@@ -1212,7 +1228,7 @@ function mountEst(){
 }
 function rerender(p){ const y=window.scrollY; route(); window.scrollTo(0,y); }
 window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
-$('#q').addEventListener('input',renderNav);
+$('#q').addEventListener('input',()=>{ if($('#q').value) $('#catAsis').open=true; renderNav(); });
 $('#menuBtn').addEventListener('click',()=>{const o=$('#side').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded',o);});
 /* perfil (Cloudflare Access) */
 function initials(name,email){ const src=(name||'').trim()||(email||'').split('@')[0]; const parts=src.split(/[\s._-]+/).filter(Boolean); return ((parts[0]||'?')[0]+((parts[1]||'')[0]||'')).toUpperCase(); }
