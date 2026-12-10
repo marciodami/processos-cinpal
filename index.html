@@ -1154,18 +1154,19 @@ function renderNavEst(){
   const box=$('#navEst'); if(!box) return; const onEst=location.hash.startsWith('#estruturantes');
   if(onEst) $('#catEst').open=true;
   if(!EST){ box.innerHTML='<div class="nav-empty"><span>Carregando…</span></div>'; return; }
-  const mods=Object.keys(EST), cur=decodeURIComponent(location.hash.split('/')[1]||'')||(onEst?mods[0]:'');
+  const mods=estMods(), cur=decodeURIComponent(location.hash.split('/')[1]||'')||(onEst?mods[0]:'');
   $('#estCnt').textContent=mods.reduce((a,m)=>a+EST[m].P.length,0);
   box.innerHTML=mods.map(m=>`<a class="acc-row" href="#estruturantes/${encodeURIComponent(m)}" ${onEst&&cur===m?'aria-current="page"':''}><span class="sig">${esc(m)}</span><span class="mname">${esc((EST_MOD[m]||m))}</span><span class="cnt">${EST[m].P.length}</span></a>`).join('')+'<p class="nav-note">Os demais módulos entram conforme os temas forem definidos.</p>';
 }
 const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras e estoques',SD:'Vendas','FI/CO':'Finanças e controladoria',GRC:'GRC',TI:'TI'};
 const EST_COR=['#7B5CC4','#2E9BD6','#E8611A','#3FA66B'];
+const estMods=()=>Object.keys(EST).sort((a,b)=>(EST_MOD[a]||a).localeCompare(EST_MOD[b]||b,'pt'));
 const estSt=m=>{ try{ return JSON.parse(localStorage.getItem('est-'+m)||'{}'); }catch(e){ return {}; } };
 let estSel={}, estFilt={};
 function estPage(mod){
   if(!EST){ if(!estLoading){ estLoading=true; fetch('estruturantes.json').then(r=>r.json()).then(j=>{EST=j; if(location.hash.startsWith('#estruturantes')) route();}).catch(()=>{ $('#view').innerHTML='<div class="panel empty">Não foi possível carregar os temas estruturantes. Recarregue a página.</div>'; }); }
     return '<div class="panel empty">Carregando os temas estruturantes…</div>'; }
-  const mods=Object.keys(EST); if(!mods.includes(mod)) mod=mods[0];
+  const mods=estMods(); if(!mods.includes(mod)) mod=mods[0];
   const D=EST[mod], st=estSt(mod), dec=D.P.filter(p=>st[p.n]===2).length, U=D.unid, Us=U+'s';
   if(!estSel[mod]) estSel[mod]=D.L[0][0];
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>Dados estruturantes</span></nav>
@@ -1180,7 +1181,7 @@ function estPage(mod){
 }
 function mountEst(){
   const svg=document.getElementById('estSvg'); if(!svg||!EST) return;
-  const mods=Object.keys(EST); let mod=decodeURIComponent((location.hash.split('/')[1])||''); if(!mods.includes(mod)) mod=mods[0];
+  const mods=estMods(); let mod=decodeURIComponent((location.hash.split('/')[1])||''); if(!mods.includes(mod)) mod=mods[0];
   const D=EST[mod], gk=Object.keys(D.G), col=g=>EST_COR[gk.indexOf(g)%EST_COR.length], byN=n=>D.P.find(p=>p.n===n), U=D.unid;
   const draw=()=>{
     const W=svg.clientWidth,H=svg.clientHeight; if(!W) return; const v=W<560,pos={}, sel=estSel[mod], filt=estFilt[mod], st=estSt(mod);
