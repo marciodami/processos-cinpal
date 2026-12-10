@@ -551,13 +551,43 @@ a.stat:hover .go{text-decoration:underline}
 .print-btn:disabled{background:#fff;color:#1E252C;opacity:1;cursor:progress;transform:none}
 .print-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent)}
 @media (prefers-reduced-motion: reduce){.area-chips a,.area-toggle,.est-mods a,.est-chip,.est-status button,.est-dep button,.chips .chip,.tabs button,.yrf button,.print-btn{transition:none}}
+
+/* tema fixo no canto superior direito de todas as páginas */
+.tema-fix{position:fixed;top:12px;right:max(16px,env(safe-area-inset-right,0px));z-index:120;gap:4px;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tema-fix button{flex:none;width:32px;height:28px;border-radius:999px;border:0;font-size:16px}
+.tema-fix button[aria-pressed="true"]{background:var(--accent-tint);color:var(--accent-ink);border:0}
+.cat-e{font-size:14px;letter-spacing:0;line-height:1}
+/* barra lateral retrátil (computador) */
+.pin,.rail{display:none}
+@media (min-width:861px){
+  main{padding-top:60px}
+  .side{position:sticky;z-index:60}
+  .pin{display:grid;place-items:center;position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;line-height:1;filter:grayscale(1);opacity:.75;transition:opacity .15s,filter .15s,transform .15s;z-index:3}
+  .pin:hover{opacity:1;filter:none}
+  .pin[aria-pressed="true"]{filter:none;opacity:1;border-color:var(--accent);background:var(--accent-tint);transform:rotate(-35deg)}
+  .app:not(.pinned){grid-template-columns:64px minmax(0,1fr)}
+  .app:not(.pinned) .side{width:64px;overflow:hidden;transition:width .2s ease,box-shadow .2s ease}
+  .app:not(.pinned) .side:hover,.app:not(.pinned) .side:focus-within{width:300px;overflow:auto;box-shadow:12px 0 32px rgba(0,0,0,.28)}
+  .app:not(.pinned) .side>:not(.rail){opacity:1;transition:opacity .15s .05s}
+  .app:not(.pinned) .side:not(:hover):not(:focus-within)>:not(.rail){opacity:0;pointer-events:none}
+  .app:not(.pinned) .side:not(:hover):not(:focus-within) .rail{display:flex}
+  .rail{position:absolute;inset:0 auto 0 0;width:64px;flex-direction:column;align-items:center;gap:18px;padding-top:22px;font-size:18px;color:var(--soft)}
+  .rail img{width:34px;height:34px}
+  .side{width:300px;min-width:0}
+  .app.pinned .side{width:auto}
+}
+@media (max-width:860px){.top-actions{margin-right:84px}.tema-fix{top:14px}.brand span{white-space:nowrap;font-size:10px;letter-spacing:1.6px}}
+@media (prefers-reduced-motion: reduce){.app .side,.pin{transition:none!important}}
 </style>
 </head>
 <body>
 
 
-<div class="app">
+<div class="tema-seg tema-fix" role="group" aria-label="Modo claro ou escuro"><button type="button" data-tema="light" aria-pressed="false" aria-label="Modo claro" title="Modo claro">☀</button><button type="button" data-tema="dark" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro">☾</button></div>
+<div class="app" id="app">
   <aside class="side" id="side">
+    <div class="rail" aria-hidden="true"><img src="img/marca/simbolo-180.png" alt="" width="34" height="34"><span>☰</span><span>🏠</span><span>🗂️</span><span>🏛️</span></div>
+    <button type="button" class="pin" id="pinBtn" aria-pressed="false" title="Fixar a barra lateral" aria-label="Fixar a barra lateral aberta">📌</button>
     <div class="topline">
       <a class="brand" href="#inicio" aria-label="Processos Cinpal, início"><img src="img/marca/cinpal-laranja-branco-400.png" srcset="img/marca/cinpal-laranja-branco-400.png 1x, img/marca/cinpal-laranja-branco-800.png 2x" alt="Cinpal – Confiança em avançar" width="400" height="117"><span>Processos · AS-IS</span></a>
       <div class="top-actions">
@@ -568,13 +598,12 @@ a.stat:hover .go{text-decoration:underline}
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
       <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
-      <details class="cat" id="catAsis" open><summary>Processos AS-IS<span class="cnt" id="asisCnt"></span></summary><div id="nav"></div></details>
-      <details class="cat" id="catEst"><summary>Dados estruturantes<span class="cnt" id="estCnt"></span></summary><div id="navEst"></div></details>
+      <details class="cat" id="catAsis" open><summary><span class="cat-e" aria-hidden="true">🗂️</span>Processos AS-IS<span class="cnt" id="asisCnt"></span></summary><div id="nav"></div></details>
+      <details class="cat" id="catEst"><summary><span class="cat-e" aria-hidden="true">🏛️</span>Dados estruturantes<span class="cnt" id="estCnt"></span></summary><div id="navEst"></div></details>
       <div class="profile-wrap" id="profileWrap" hidden>
         <div class="profile-menu" id="profileMenu" role="dialog" aria-label="Perfil" hidden>
           <p class="mail-full" id="pmEmail"></p>
           <p class="meta-line" id="pmMeta">Acesso protegido pelo Cloudflare Access.</p>
-          <div class="tema-seg" role="group" aria-label="Modo claro ou escuro"><button type="button" data-tema="light" aria-pressed="false" aria-label="Modo claro" title="Modo claro">☀</button><button type="button" data-tema="dark" aria-pressed="false" aria-label="Modo escuro" title="Modo escuro">☾</button></div>
           <a class="logout" href="/cdn-cgi/access/logout">Sair do site</a>
         </div>
         <button class="profile-row" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Meu perfil">
@@ -1288,6 +1317,9 @@ if(location.protocol.startsWith('http')){
     if(j&&j.email) showProfile({email:j.email,name:j.name||'',iat:ck&&ck.iat}); else if(ck) showProfile(ck);
   }).catch(()=>{ const ck=cookieIdentity(); if(ck) showProfile(ck); });
 }
+/* barra lateral retrátil: recolhida por padrão no computador; a taxinha fixa aberta */
+function setPin(on){ $('#app').classList.toggle('pinned',on); $('#pinBtn').setAttribute('aria-pressed',String(on)); $('#pinBtn').title=on?'Soltar a barra lateral (recolher)':'Fixar a barra lateral'; $('#pinBtn').setAttribute('aria-label',on?'Soltar a barra lateral':'Fixar a barra lateral aberta'); try{localStorage.setItem('pc-pin',on?'1':'0')}catch(e){} }
+(()=>{ let on=false; try{ on=localStorage.getItem('pc-pin')==='1'; }catch(e){} setPin(on); $('#pinBtn').addEventListener('click',()=>{ const on2=!$('#app').classList.contains('pinned'); setPin(on2); if(!on2) document.activeElement.blur(); }); })();
 function closeProfile(){ $('#profileMenu').hidden=true; $('#profileBtn').setAttribute('aria-expanded','false'); }
 $('#profileBtn').addEventListener('click',e=>{ e.stopPropagation(); const open=$('#profileMenu').hidden; $('#profileMenu').hidden=!open; $('#profileBtn').setAttribute('aria-expanded',String(open)); });
 document.addEventListener('click',e=>{ if(!$('#profileMenu').hidden&&!e.target.closest('#profileWrap')) closeProfile(); });
