@@ -64,6 +64,15 @@ button{font:inherit;color:inherit}
 .acc .nav{padding:0 0 10px}
 .acc>summary .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:#fff;background:var(--brand-grad);padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
 .acc>summary .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nav-cat{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.nav-cat-h{margin:0 0 2px 8px;font:700 10.5px/1 var(--f-body);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.acc-row{display:flex;align-items:center;gap:10px;padding:12px 8px;border-radius:7px;font:700 13px/1.1 var(--f-display);letter-spacing:1.3px;text-transform:uppercase;color:var(--accent-ink);text-decoration:none}
+.acc-row:hover{background:var(--bg)}
+.acc-row[aria-current="page"]{background:var(--accent-tint)}
+.acc-row .sig{font:700 11px/1 var(--f-mono);letter-spacing:.5px;color:#fff;background:var(--brand-grad);padding:4px 6px;border-radius:5px;min-width:44px;text-align:center}
+.acc-row .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.acc-row .cnt{margin-left:auto;font:500 11.5px/1 var(--f-mono);letter-spacing:0;color:var(--accent-ink);background:var(--accent-tint);padding:3px 7px;border-radius:5px}
+.acc-row::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:4px}
 .nav .area{font:600 11px/1.2 var(--f-body);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:10px 8px 4px;list-style:none}
 .nav .area:first-child{padding-top:2px}
 .nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
@@ -526,8 +535,8 @@ a.stat:hover .go{text-decoration:underline}
       <input class="search" id="q" type="search" placeholder="Buscar processo, ator, campo…" aria-label="Buscar processo">
       <div class="yrf" role="group" aria-label="Filtrar por ano do mapeamento" id="yrf"></div>
       <a class="home-link" href="#inicio" id="homeLink">Visão geral</a>
-      <a class="home-link" href="#estruturantes" id="estLink">Estruturantes</a>
       <div id="nav"></div>
+      <div class="nav-cat"><p class="nav-cat-h">Projeto SAP</p><a class="acc-row" href="#estruturantes" id="estLink"><span class="sig">EST</span><span class="mname">Estruturantes</span><span class="cnt" id="estCnt">22</span></a></div>
       <div class="profile-wrap" id="profileWrap" hidden>
         <div class="profile-menu" id="profileMenu" role="dialog" aria-label="Perfil" hidden>
           <p class="mail-full" id="pmEmail"></p>
@@ -1132,6 +1141,7 @@ function route(){
 
 /* ---------- Estruturantes: temas estruturantes por módulo ---------- */
 let EST=null, estLoading=false;
+fetch('estruturantes.json').then(r=>r.json()).then(j=>{ if(!EST) EST=j; const c=document.getElementById('estCnt'); if(c) c.textContent=Object.values(j).reduce((a,m)=>a+m.P.length,0); }).catch(()=>{});
 const EST_MOD={QM:'Qualidade',PM:'Manutenção',PP:'Produção',MM:'Compras e estoques',SD:'Vendas','FI/CO':'Finanças e controladoria',GRC:'GRC',TI:'TI'};
 const EST_COR=['#2F5D7C','#4E8FB8','#E8611A','#5E9E7E'];
 const estSt=m=>{ try{ return JSON.parse(localStorage.getItem('est-'+m)||'{}'); }catch(e){ return {}; } };
