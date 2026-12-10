@@ -539,8 +539,8 @@ a.stat:hover .go{text-decoration:underline}
 .area-chips a,.area-toggle,.est-mods a,.est-chip,.est-status button,.est-dep button,.chips .chip,.tabs button,.yrf button{border:2px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink);border-radius:999px;font-weight:700;color:var(--ink);background:var(--panel);transition:transform .08s ease,box-shadow .08s ease,background .12s}
 .area-chips a:hover,.area-toggle:hover,.est-mods a:hover,.est-chip:hover,.est-status button:hover,.est-dep button:hover,.chips .chip:hover,.tabs button:hover,.yrf button:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
 .area-chips a:active,.area-toggle:active,.est-mods a:active,.est-chip:active,.est-status button:active,.est-dep button:active,.chips .chip:active,.tabs button:active,.yrf button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.area-chips a[aria-current],.est-mods a[aria-current="page"],.est-chip[aria-pressed="true"],.est-status button[aria-pressed="true"],.chips .chip[aria-pressed="true"],.tabs button[aria-selected="true"],.yrf button[aria-pressed="true"]{background:var(--ink)!important;color:var(--panel)!important;box-shadow:0 3px 0 var(--accent)}
-.area-chips a[aria-current] b,.tabs button[aria-selected="true"] .n{color:var(--panel);background:transparent}
+.area-chips a[aria-pressed="true"],.est-mods a[aria-current="page"],.est-chip[aria-pressed="true"],.est-status button[aria-pressed="true"],.chips .chip[aria-pressed="true"],.tabs button[aria-selected="true"],.yrf button[aria-pressed="true"]{background:var(--ink)!important;color:var(--panel)!important;box-shadow:0 3px 0 var(--accent)}
+.area-chips a[aria-pressed="true"] b,.tabs button[aria-selected="true"] .n{color:var(--panel);background:transparent}
 .area-chips{gap:10px;padding-bottom:4px}.area-chips a{padding:7px 14px}
 .area-toggle{padding:7px 14px;font:700 13.5px var(--f-body);cursor:pointer;background:var(--bg)}
 .tabs{gap:10px;border-bottom:0;padding:2px 4px 8px 2px}.tabs button{padding:8px 14px;border-bottom-width:2px}
@@ -700,7 +700,7 @@ function modPage(m,area){
   const aberta=a=>!recolhe||areaSlug(a)===selA||state.secOpen.has(key(a));
   return `<nav class="crumbs" aria-label="Você está em"><a href="#inicio">Início</a><span class="sep">›</span><span>${esc(m.nome)}</span></nav>
   <div class="mod-h" style="border-top:0;margin-top:0;padding-top:0"><span class="sig" ${sigSt(m.sigla)}>${esc(m.sigla)}</span><h2>${esc(m.nome)}</h2><span class="note">${mp.length} processo${mp.length===1?'':'s'}${state.ano!=='todos'?' de '+state.ano:''}</span></div>
-  ${areas.length>1?`<nav class="area-chips" aria-label="Áreas">${areas.map(a=>`<a href="#${modId(m)}/${areaSlug(a)}" ${areaSlug(a)===selA?'aria-current="true"':''}>${esc(a)}<b>${mp.filter(p=>p.grupo===a).length}</b></a>`).join('')}${recolhe?`<button type="button" class="area-toggle" data-areaall="${areas.every(aberta)?'0':'1'}">${areas.every(aberta)?'Recolher todas':'Abrir todas'}</button>`:''}</nav>`:''}
+  ${areas.length>1?`<nav class="area-chips" aria-label="Áreas">${areas.map(a=>`<a href="#${modId(m)}/${areaSlug(a)}" data-chip="${areaSlug(a)}" ${recolhe?`aria-pressed="${aberta(a)}"`:''}>${esc(a)}<b>${mp.filter(p=>p.grupo===a).length}</b></a>`).join('')}${recolhe?`<button type="button" class="area-toggle" data-areaall="${areas.every(aberta)?'0':'1'}">${areas.every(aberta)?'Recolher todas':'Abrir todas'}</button>`:''}</nav>`:''}
   ${areas.map(a=>{const it=mp.filter(p=>p.grupo===a); const ku=[...new Set(it.map(p=>p.keyuser).filter(Boolean))];
     return `<details class="area-sec" id="area-${areaSlug(a)}" data-sec="${esc(key(a))}" ${aberta(a)?'open':''}><summary class="area-h"><h3>${esc(a)}</h3><span class="note">${it.length} processo${it.length>1?'s':''}${ku.length?' · key user: '+esc(ku.join(', ')):''}</span></summary><div class="cards">${it.map(cardHTML).join('')}</div></details>`;}).join('')||'<div class="panel empty">Nenhum processo neste módulo com o filtro atual.</div>'}`;
 }
@@ -1172,7 +1172,11 @@ function route(){
   const mm=!p&&id.startsWith('mod-')?MODULES.find(m=>modId(m)===id.split('/')[0]):null;
   $('#view').innerHTML=p?proc(p):(mm?modPage(mm):home());
   if(mm&&id.includes('/')){ const t=document.getElementById('area-'+id.split('/')[1]); if(t){ t.open=true; state.secOpen.add(t.dataset.sec); setTimeout(()=>t.scrollIntoView({block:'start'}),0); } }
-  if(mm){ document.querySelectorAll('details.area-sec').forEach(d=>d.addEventListener('toggle',()=>{ d.open?state.secOpen.add(d.dataset.sec):state.secOpen.delete(d.dataset.sec); const b=$('.area-toggle'); if(b){ const all=[...document.querySelectorAll('details.area-sec')].every(x=>x.open); b.dataset.areaall=all?'0':'1'; b.textContent=all?'Recolher todas':'Abrir todas'; } }));
+  if(mm){ const syncChip=d=>{ const c=document.querySelector(`.area-chips a[data-chip="${d.id.slice(5)}"]`); if(c&&c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed',String(d.open)); };
+    document.querySelectorAll('.area-chips a[aria-pressed]').forEach(c=>c.onclick=e=>{ e.preventDefault(); const d=document.getElementById('area-'+c.dataset.chip); if(!d) return;
+      d.open=!d.open; try{ history.replaceState(null,'','#'+modId(mm)+(d.open?'/'+c.dataset.chip:'')); }catch(x){}
+      if(d.open) setTimeout(()=>d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),0); });
+    document.querySelectorAll('details.area-sec').forEach(d=>d.addEventListener('toggle',()=>{ syncChip(d); d.open?state.secOpen.add(d.dataset.sec):state.secOpen.delete(d.dataset.sec); const b=$('.area-toggle'); if(b){ const all=[...document.querySelectorAll('details.area-sec')].every(x=>x.open); b.dataset.areaall=all?'0':'1'; b.textContent=all?'Recolher todas':'Abrir todas'; } }));
     const tb=$('.area-toggle'); if(tb) tb.onclick=()=>{ const abrir=tb.dataset.areaall==='1'; document.querySelectorAll('details.area-sec').forEach(d=>{ d.open=abrir; }); }; }
   renderNav();
   if(p){
